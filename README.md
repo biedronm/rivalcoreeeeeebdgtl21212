@@ -1,15 +1,15 @@
 https://biedronm.github.io/rivalcore/
 
-# RivalCore 31.11
+# RivalCore 31.16
 
 RivalCore to wewnętrzne narzędzie BeDigital do analizy reklam marki i jej konkurencji. Zbiera publiczne dane z bibliotek reklam (Meta, Google, TikTok, LinkedIn), liczy z nich aktywność, przekaz, oferty, odbiorców i szacowany koszt, a potem składa wszystko w raport dla klienta (HTML, PDF, PowerPoint, Excel, plik dla AI).
 
 To jeden plik `index.html`. Nie ma serwera ani instalacji. Otwierasz go w przeglądarce, łączysz źródła, wpisujesz marki i klikasz „Analizuj”.
 
-- Wersja: **31.11** (3.12.2026), w kodzie `RCV = "31.11"`. 31.11: liczby przeliczają się w trakcie pisania (bez dodatkowego klikania), nowa zakładka „Szukaj kont” ze sprawdzaniem po linku, czy konto Meta albo Google prowadzi teraz reklamy (rozdział 6a), większy napis RivalCore. Wcześniej, 31.10 domyka raport bez wydatków we wszystkich eksportach (Excel, PowerPoint, plik dla AI) i dodaje znacznik estymacji w raporcie. Wcześniej, 31.9: To połączenie dwóch linii: 31.8 (kategoria, nowy raport, komentarze, kolejność sekcji, raport danych, raporty bez Mety) i naszej pracy nad estymacjami („Raport bez wydatków”).
-- Testy: **79/79** w przeglądarce + testy jednostkowe. Od 31.9 wszystko jest znowu w źródłach (`src/`), a `index.html` powstaje z `npm run build` (rozdział 13).
+- Wersja: **31.16** (9.12.2026), w kodzie `RCV = "31.16"`. 31.16 układa strony raportu PDF bez samotnych zdań i pustych połówek (pełny raport ok. 137 stron zamiast 157), dodaje delikatny znak wodny „RivalCore by BeDigital” i stronę końcową - parę dla okładki z klientem, okresem, źródłami i danymi BeDigital. Naprawiony BŁĄD: szara plama na jasnej okładce. Szczegóły: `ZMIANY-31.16.md`. Wcześniej, 31.15: dopracowuje **eksporty raportu PDF i HTML** pod pokazanie klientowi: bez pustych stron w PDF, czytelny wydruk z raportu HTML (był nieczytelny w ciemnym motywie - BŁĄD), stopka z nazwą raportu, kolory i zapis dat wg brand manualu, kafle i menu bez łamania, galeria bez pustych ramek, telefon. Liczby bez zmian. Szczegóły: `ZMIANY-31.15.md`. Wcześniej, 31.14: dodaje trzeci rodzaj raportu: **„Konkurencja dla klienta, bez jego marki”**. Klient (odbiorca raportu) jest osobno od listy analizowanych marek, żadna marka nie jest „Twoja”, udział w głosie liczymy między analizowanymi markami, a wyniki i raport opisują rynek („Rynek w 5 sekund”, „Co z tego wynika dla klienta”). Dotychczasowe „Porównanie z konkurencją” działa bez zmian. Wcześniej, 31.13: wygoda comiesięcznej pracy agencji: zakładka i sekcja raportu **„Zmiany od ostatniej analizy”** na porównaniu marek, **szablony analizy** w kroku 1 (przed ofertą, miesięczny raport klienta, kwartalny przegląd), **„↑ Zmień ustawienia”** przy wynikach, krótszy krok 4 przy wielu markach, poprawiony widok na telefonie, zwinięta nota o zasięgu i przycisk zwijania nagłówka. Naprawione dwa BŁĘDY: podsumowanie kroku 5 liczyło marki z wczytanej analizy, a nazwa pliku raportu brała okres z pola zamiast z analizy. Liczby i estymacje bez zmian. Wcześniej, 31.12: zestaw klienta pamięta cały klient (konta Google, TikToka, LinkedIna i ustawienia raportu), „Zmiany” działają przy domyślnym okresie, cała analiza w jednym pliku, Meta ma „Sprawdź połączenie”, dymki „skąd ta liczba” przy każdej liczbie. Wcześniej, 31.11: przeliczanie w trakcie pisania, zakładka „Szukaj kont”.
+- Testy: **119/119** w przeglądarce (115 dotychczasowych + 4 nowe dla PDF 31.16) + testy jednostkowe. Od 31.9 wszystko jest znowu w źródłach (`src/`), a `index.html` powstaje z `npm run build` (rozdział 13).
 - Wdrożenie docelowe: `index.html` w repozytorium `biedronm/rivalcore`, adres `https://biedronm.github.io/rivalcore/`.
-- **Stan wdrożenia:** na GitHub Pages nadal jest 29.1 (bez TikToka i LinkedIna). Wersje 30.0–31.11 są gotowe w paczkach i czekają na zgodę BeDi na wypchnięcie.
+- **Stan wdrożenia:** na GitHub Pages nadal jest 29.1 (bez TikToka i LinkedIna). Wersje 30.0–31.16 są gotowe w paczkach i czekają na zgodę BeDi na wypchnięcie.
 
 ## Spis treści
 
@@ -20,6 +20,7 @@ To jeden plik `index.html`. Nie ma serwera ani instalacji. Otwierasz go w przegl
 5. [Ekran startowy: pięć kroków](#5-ekran-startowy-pięć-kroków)
 6. [Wyniki](#6-wyniki)
 6a. [Szukaj kont](#6a-szukaj-kont-od-3111)
+6b. [Klient spoza zestawu](#6b-klient-spoza-zestawu-od-3114)
 7. [Raporty i eksporty](#7-raporty-i-eksporty)
 8. [Jak liczymy](#8-jak-liczymy)
 8a. [Kategoria produktu](#8a-kategoria-produktu)
@@ -82,7 +83,45 @@ Przeglądarka: Chrome albo Edge.
 
 Do repo trafia tylko `index.html` (i ewentualnie źródła). Żadnych kluczy, tokenów ani ID kont.
 
-### Zawartość paczki 31.11
+### Zawartość paczki 31.16
+
+- `index.html` - zbudowana aplikacja (bajt w bajt z `npm run build` ze źródeł z zipu),
+- `rivalcore-31.16-zrodla.zip` - źródła, testy, konfiguracja budowania,
+- `README.md`, `ZMIANY-31.16.md`, `INSTRUKCJA-TikTok-LinkedIn.md`, `README-archiwum-do-31.4.md`, `test-linkedin.mjs`, `worker/`,
+- `przyklad-raportu-31.16-*.pdf` - przykładowe PDF na danych testowych (pełny raport klienta spoza zestawu, pełne porównanie, skrót, skrót z jasną okładką),
+- `zrzuty/przed` (31.15), `zrzuty/po` (31.16), `zrzuty/przebieg-31.16` (przebieg „czy nic nie zniknęło”).
+
+### Zawartość paczki 31.15 (archiwalnie)
+
+- `index.html`: gotowe narzędzie 31.15, zbudowane ze źródeł (`npm run build`).
+- `rivalcore-31.15-zrodla.zip`: kod źródłowy z testami.
+- `ZMIANY-31.15.md`: przegląd eksportów, BŁĘDY, poprawki PDF i HTML, przejście całej aplikacji (czy nic nie zniknęło), BRAKI FUNKCJI.
+- `INSTRUKCJA-TikTok-LinkedIn.md`, `test-linkedin.mjs`, `worker/`: bez zmian względem 31.14.
+- `przyklad-raportu-31.15-klient-spoza-zestawu.html` i `.pdf`: pełny raport (Meta + Google) z danych testowych (wymyślone marki) dla klienta „Drogerie Natura”.
+- `przyklad-raportu-31.15-porownanie-skrot.html` i `.pdf`: „Skrót dla klienta” w trybie porównania.
+- `zrzuty/przed/` (31.14) i `zrzuty/po/` (31.15): strony PDF (okładka, raport w skrócie, dawna pusta strona, profil marki, udział w głosie, wszystkie strony na jednym arkuszu), wydruk z raportu HTML, raport HTML na komputerze i telefonie, galeria.
+- `zrzuty/przebieg-31.15/`: przejście całej aplikacji 31.15 (oba tryby, komputer i telefon) i `porownanie-elementow-31.14-31.15.txt`.
+
+### Zawartość paczki 31.14 (archiwalnie)
+
+- `index.html`: gotowe narzędzie 31.14, zbudowane ze źródeł (`npm run build`).
+- `rivalcore-31.14-zrodla.zip`: kod źródłowy z testami.
+- `ZMIANY-31.14.md`: co nowego, przyjęte założenia (udział w głosie bez klienta), BŁĘDY i BRAKI FUNKCJI, wynik sprawdzenia.
+- `INSTRUKCJA-TikTok-LinkedIn.md`, `test-linkedin.mjs`, `worker/`: bez zmian względem 31.13.
+- `przyklad-raportu-31.14-klient-spoza-zestawu.html`: raport HTML z danych testowych (wymyślone marki) dla klienta „Drogerie Natura”, którego nie ma w zestawie.
+- `zrzuty/przed/` (31.13) i `zrzuty/po/` (31.14): krok 1, krok 3, krok 5, skrót wyników, udział w głosie, panel raportu, nagłówek raportu HTML - komputer i telefon (`tel-`), dziennik `log.txt`.
+
+### Zawartość paczki 31.13 (archiwalnie)
+
+- `index.html`: gotowe narzędzie 31.13, zbudowane ze źródeł (`npm run build`).
+- `rivalcore-31.13-zrodla.zip`: kod źródłowy z testami.
+- `ZMIANY-31.13.md`: krótko, co nowego, co naprawione (BŁĄD) i co świadomie pominięte (BRAK FUNKCJI), wynik sprawdzenia.
+- `INSTRUKCJA-TikTok-LinkedIn.md`: dostęp do TikToka i LinkedIna od zera (konto, wniosek, czekanie, klucze, pośrednik), sprawdzona 7.12.2026.
+- `przyklad-raportu-31.13.html`: raport HTML z danych testowych (wymyślone marki), z sekcją „Zmiany od ostatniej analizy” na ustawionych w teście migawkach.
+- `zrzuty/przed/` (31.12) i `zrzuty/po/` (31.13): start, kroki 2–5, krok 4 przy 6 markach, wyniki, telefon. `zrzuty/sprawdzenie/`: pełne przejście 31.13 (kreator, wyniki, „Zmiany od ostatniej analizy”, raport HTML, jasny motyw, telefon) z dziennikiem `log.txt`.
+- `worker/`, `test-linkedin.mjs`, `README-archiwum-do-31.4.md`: bez zmian.
+
+### Zawartość paczki 31.11 (archiwalnie)
 
 - `index.html`: gotowe narzędzie 31.11, zbudowane ze źródeł.
 - `rivalcore-31.11-zrodla.zip`: kod źródłowy z testami (wszystkie zmiany do 31.11 są w `src/`).
@@ -144,7 +183,7 @@ Sekret TikToka przechodzi przez pośrednika w drodze do TikToka, dlatego Worker 
 
 ### TikTok
 
-Aplikacja w TikTok for Developers z produktem Commercial Content API (zakres `research.adlib.basic`). Client key i Client secret wklejasz w kroku 2 przy każdej sesji. Limit to ok. 1000 zapytań dziennie, licznik widać pod ustawieniami TikToka. Po testach warto wygenerować nowy Client secret.
+Konto TikTok for Developers (służbowy e-mail) i wniosek o Commercial Content API na `developers.tiktok.com/application/commercial-content-api`; TikTok odpowiada zwykle w 2 dni robocze, a klucze są potem w `developers.tiktok.com/research/` (od 31.13 opisane krok po kroku w `INSTRUKCJA-TikTok-LinkedIn.md`). Client key i Client secret wklejasz w kroku 2 przy każdej sesji. Limit to ok. 1000 zapytań dziennie, licznik widać pod ustawieniami TikToka. Po testach warto wygenerować nowy Client secret.
 
 ### LinkedIn
 
@@ -160,13 +199,25 @@ Pasek kroków u góry, do każdego kroku wracasz jednym kliknięciem.
 
 Zaznaczasz platformy: Meta, Google, TikTok, LinkedIn. Każda działa samodzielnie. Znaki platform to proste piktogramy.
 
+**Szablon analizy (od 31.13, opcjonalnie)** ustawia jednym kliknięciem rodzaj raportu, okres, estymacje i zawartość raportu PDF/HTML:
+
+- **Przed ofertą:** jedna marka, ostatnie 3 miesiące, bez estymacji wydatków, raport w skrócie,
+- **Miesięczny raport klienta:** porównanie z konkurencją, ostatni miesiąc (porównany z poprzednim), raport w skrócie z sekcją „Zmiany od ostatniej analizy”; estymacji nie zmienia,
+- **Kwartalny przegląd:** porównanie, ostatnie 12 miesięcy, pełny raport; estymacji nie zmienia.
+- **Konkurencja dla klienta, bez jego marki** (od 31.14): klient spoza zestawu, ostatnie pół roku, pełny raport; estymacji nie zmienia.
+
+Szablon niczego nie blokuje: wszystko zmienisz w krokach 3–4, a ręczna zmiana okresu zdejmuje zaznaczenie szablonu. Zawartość raportu z szablonu obowiązuje przy pierwszym otwarciu panelu raportu; potem panel pamięta Twój wybór jak dotąd.
+
 ### Krok 2. Połączenia
 
 Pola tylko dla wybranych platform, przy każdej „Sprawdź połączenie”. Klucze i tokeny zostają w pamięci karty i nie trafiają do zestawów ani plików.
 
+Meta (od 31.12): „Sprawdź połączenie” pyta Bibliotekę Reklam o jedną reklamę. Stan to „token wklejony, niesprawdzony”, „połączenie sprawdzone” albo „token nie działa” z kodem błędu i podpowiedzią (190 = token wygasł, 10 = brak weryfikacji tożsamości lub akceptacji API). Do 31.11 „gotowe” znaczyło tylko, że coś jest wpisane w pole.
+
 ### Krok 3. Marki, kraje, okres
 
-- **Rodzaj raportu:** „Porównanie z konkurencją” albo „Raport jednej marki”. W raporcie jednej marki znikają pola konkurentów i porównania. Wpisani konkurenci wracają po przełączeniu z powrotem.
+- **Rodzaj raportu:** „Porównanie z konkurencją”, „Konkurencja dla klienta, bez jego marki” (od 31.14) albo „Raport jednej marki”. W raporcie jednej marki znikają pola konkurentów i porównania. Wpisani konkurenci wracają po przełączeniu z powrotem.
+- **Konkurencja dla klienta, bez jego marki** (od 31.14, rozdział 6b): nad markami pojawia się pole **„Klient - dla kogo jest analiza”**. Nazwy klienta nie pobieramy z żadnej biblioteki, trafia tylko na okładkę, do tytułu raportu i do nazw plików. Pierwsze pole marki to „Analizowane marki - pierwsza marka” (bez wyróżnienia), dalej „Kolejne analizowane marki”.
 - **Twoja marka** jest wyróżnionym polem, konkurenci są w osobnych polach (same nazwy). Przy każdej marce link „Znajdź w Bibliotece Reklam” i linki do bibliotek pozostałych platform.
 - „Wklej listę” przyjmuje konkurentów z Excela. „Odkryj konkurentów po frazie” jest zwinięte przy polach konkurentów.
 - **Kraje:** duży przycisk „Polska” (domyślnie), potem „UE + UK”, „Cały świat”, „Wyczyść”. Reszta krajów w zwijanej sekcji „Inne kraje”.
@@ -202,19 +253,46 @@ Co marka może nadpisać (reszta jest wspólna dla platformy):
 
 Zmiana stawki jednej marki przelicza tylko tę markę, bez ponownego pobierania.
 
+Od 31.12 błędny wpis we „Własnych ustawieniach tej marki” jest widoczny: przy Mecie samo CPM min (albo sama częstotliwość min) bez max, a we wszystkich platformach min większe niż max, świeci na czerwono z komunikatem „Do czasu poprawki ta marka liczy się na stawkach ogólnych”. Wcześniej taki wpis był po cichu pomijany, a znacznik „zmienione” sugerował, że działa.
+
+Przy koncie Meta każdej marki jest przycisk **„Znajdź konto w RivalCore”**: otwiera „Szukaj kont” z wpisaną nazwą marki, a „← Wróć do kroku 4” wraca na to samo miejsce. Obok został link do Biblioteki Reklam.
+
 ### Krok 5. Podsumowanie
 
-Co zostanie pobrane, z jakim okresem, które połączenia są gotowe i czy analiza jest zawężona do kategorii. Tu jest przycisk „Analizuj”. Pod nim pasek postępu dla każdego źródła i zużycie dziennego limitu TikToka.
+Od 31.14 przy kliencie spoza zestawu pierwsza linia to „Dla kogo: <klient> - klient spoza zestawu…”, a marki są „analizowane” (bez „(Twoja)”). Bez wpisanej nazwy klienta jest ostrzeżenie z przyciskiem do kroku 3.
+
+Od 31.13 „Analiza obejmie” wymienia tylko marki z kroku 3, czyli te, które „Analizuj” pobierze. Marki z wczytanej analizy, których nie ma w kroku 3, są w osobnej linii („ich wyniki zostają na ekranie, „Analizuj” ich nie pobierze”).
+
+Co zostanie pobrane, z jakim okresem, które połączenia są gotowe i czy analiza jest zawężona do kategorii. Od 31.12 także kraje, wspólny okres i rodzaj raportu Mety (z estymacjami wydatków albo bez wydatków), a obok „Analizuj” przycisk **„Zapisz jako zestaw klienta”**. Tu jest przycisk „Analizuj”. Pod nim pasek postępu dla każdego źródła i zużycie dziennego limitu TikToka.
 
 ### Zestawy klientów
 
-Zestaw zapamiętuje klienta, marki, okres, kraje, włączone źródła, ustawienia, nadpisania marek i kategorię produktu (zestaw bez kategorii ją wyłącza). Od 31.10 także to, czy raport ma być z estymacjami wydatków (zestaw zapisany wcześniej zostawia pole bez zmian). Przyciski zestawów są pogrupowane po klientach i wczytują zestaw jednym kliknięciem. „Eksport / Import” przenosi zestawy między komputerami. Klucze nigdy nie trafiają do zestawu.
+Zestaw zapamiętuje klienta, marki, okres, kraje, włączone źródła, ustawienia, nadpisania marek i kategorię produktu (zestaw bez kategorii ją wyłącza). Od 31.10 także to, czy raport ma być z estymacjami wydatków (zestaw zapisany wcześniej zostawia pole bez zmian).
+
+Od 31.14 zestaw pamięta też, **dla kogo jest analiza**: czy klient jest w zestawie, czy spoza zestawu, i nazwę klienta. Zestaw zapisany przed 31.14 wczytuje się jak dotąd (klient = pierwsza marka). Przy kliencie spoza zestawu podpowiadana nazwa zestawu to „<klient> | konkurencja”.
+
+Od 31.12 zestaw to **cały klient**:
+
+- konta marek w Google (ID `AR…`), TikToku i LinkedInie, tylko dla marek z zestawu (konta innych klientów zostają w przeglądarce, ale nie wchodzą do pliku zestawu). Dzięki temu „Eksport / Import” zestawów przenosi też te konta,
+- ustawienia raportu PDF/HTML i prezentacji: logo, okładka, autor, „Dla kogo”, tytuł, sekcje. Bez hasła do raportu,
+- zestaw zapisany przed 31.12 nie ma ustawień raportu, więc po wczytaniu logo, tytuł i „Dla kogo” są czyszczone, a okładka z logo klienta wraca do ciemnej (autor zostaje). Panel raportu i prezentacji nie bierze też logo ani tytułu zapisanych przy innej marce. Wcześniej te ustawienia były jedne dla całej przeglądarki i logo poprzedniego klienta trafiało na okładkę następnego. Przyciski zestawów są pogrupowane po klientach i wczytują zestaw jednym kliknięciem. „Eksport / Import” przenosi zestawy między komputerami. Klucze nigdy nie trafiają do zestawu.
 
 ### Zapis i wczytanie analizy
 
 „Zapisz analizę” zapisuje dane, ustawienia, ręczne korekty, kategorię produktu i ręczne przypisania reklam do grup do pliku `.json`. „Wczytaj analizę” otwiera go później bez tokenów i bez pobierania, z banerem „stan danych na …”.
 
+Od 31.12:
+
+- **„Zapisz całą analizę (wszystkie kanały)”** w menu „Eksport i zapis” zapisuje Metę, Google, TikToka i LinkedIna (te, które mają dane) do jednego pliku, razem z kontami marek z zestawu,
+- od 31.14 plik analizy (Meta i cała analiza) pamięta, dla kogo była analiza; po wczytaniu rodzaj raportu i nazwa klienta wracają same. Plik sprzed 31.14 z „Twoją marką” wczytany przy kliencie spoza zestawu przełącza rodzaj raportu na „Porównanie z konkurencją” i mówi o tym w statusie,
+- jeden przycisk **„Wczytaj analizę”** przyjmuje plik całej analizy i pliki pojedynczych kanałów (także zapisane przed 31.12). Status mówi, które kanały wczytał,
+- nazwy plików mają jeden układ: `RivalCore_<klient albo marka>_<rodzaj>_<okres>_<data>.<rozszerzenie>`, np. `RivalCore_Lokalna_raport_6-mies_2026-12-07.html`. Dotyczy raportu HTML, raportu danych, PDF (tytuł dokumentu), PowerPointa, Excela i plików analizy.
+
 ## 6. Wyniki
+
+Od 31.13 przy nagłówku „Wyniki” jest **„↑ Zmień ustawienia”**: wraca do kroku 5 kreatora bez przewijania. Nota o zasięgu w wybranych krajach jest zwinięta do jednej linii (udziały krajów i ostrzeżenie o markach bez przeskalowania zostają na wierzchu, „jak to liczymy” rozwija opis).
+
+**„Zmiany od ostatniej analizy” (od 31.13, zakładka porównania i sekcja raportu):** jedna tabela dla wszystkich marek: aktywne reklamy i ich zmiana, nowe reklamy, wyłączone, nowe evergreeny, a przy raporcie z estymacjami także zmiana szacowanego kosztu (tylko gdy oba szacunki liczono na tych samych założeniach). Nad tabelą zdanie, kto dodał najwięcej reklam i kto zwiększył albo zmniejszył aktywność. Liczby są te same co na zakładkach „Zmiany” poszczególnych marek (migawki zapisywane w przeglądarce, porównanie z migawką sprzed co najmniej 20 godzin), nic nie jest liczone od nowa. Bez migawek zakładka mówi, przy której marce i dlaczego nie ma porównania (pierwsza analiza, limit reklam, okres zamknięty w przeszłości), a sekcji nie ma w panelu raportu. Sekcja jest w „Skrócie dla klienta” i w raporcie HTML zaraz po „Raporcie w skrócie”.
 
 Na górze poziomy kanałów (Meta, Google, TikTok, LinkedIn, „Kanały razem”), niżej Porównanie albo konkretna marka i zakładki tematyczne. Wstążkę zakładek przewija się w bok kółkiem myszy albo strzałkami po bokach. Każda zakładka zaczyna się od najważniejszego wniosku.
 
@@ -231,7 +309,8 @@ Narzędzia obok wyników:
 - **Sandbox korekt:** podmieniasz CPM, częstotliwość, korektę zasięgu albo wpisujesz realny budżet marki i klikasz „Przelicz”. Póki korekty są włączone, narzędzie i każdy eksport mówią o tym w ramce.
 - **Ręczne korekty:** lista wykrytych rabatów do odrzucenia lub uznania, lista argumentów do poprawy, słownik branżowy z własnymi frazami. Korekty wchodzą do wszystkich wyników i eksportów.
 - **Źródła raportów i analiz** (dawniej „Lupa detektywa”): oznacza bloki jako czyste dane, obliczenia, poszlaki albo dedukcję. Domyślnie włączone, definicje w rozwijanej sekcji. Dymki „Skąd to?” przy liczbach pokazują rachunek na danych tej analizy.
-- **Migawki:** zapisują się po każdej analizie, zakładka „Zmiany” pokazuje różnice przy kolejnej (najwcześniej następnego dnia).
+- **Migawki:** zapisują się po każdej analizie, zakładka „Zmiany” pokazuje różnice przy kolejnej (najwcześniej następnego dnia). Od 31.12 działają też przy wybranym okresie, czyli przy domyślnym „ostatnie pół roku” (do 31.11 były wtedy wyłączone, więc przy domyślnych ustawieniach „Zmiany” nie działały nigdy). Migawka pamięta okno pobierania; „nowe” to reklamy, których nie było w poprzedniej migawce, a ich emisja trwała w jej oknie albo później, więc przesunięcie okna nie robi z ich starych reklam „nowych”. Reklamy aktywne w poprzedniej migawce, które skończyły się przed początkiem obecnego okna, liczą się jako wyłączone, z osobnym dopiskiem. Wyłączone zostaje tylko porównanie okresu zamkniętego w przeszłości (np. „ubiegły kwartał”), bo reklamy uruchomione po nim nie są pobierane.
+- **Dymki „skąd ta liczba” (od 31.12 wszędzie):** rozdział 8, „Skąd ta liczba”.
 - **Tryb „dla klienta”:** ukrywa klucze, pośredników, oznaczenia źródeł i metodologię, zostawia wyniki i wnioski.
 
 ## 6a. Szukaj kont (od 31.11)
@@ -264,6 +343,27 @@ Bez tokenu albo logowania wynik to BRAK DOSTĘPU, a rozpoznane ID i tak można z
 
 Czego nie ma (BRAK FUNKCJI, świadomie): szukania reklamodawcy Google po domenie wewnątrz narzędzia (publiczny zbiór BigQuery nie zawiera domen; daje się to zrobić tylko linkiem do Centrum przejrzystości albo płatnym API) i podpowiedzi z wyszukiwarek samych bibliotek (nie mają publicznego API, blokują zapytania z innych stron, a obchodzenie tego byłoby scrapowaniem wbrew regulaminom). Bez tokenu Meta i bez logowania Google zakładka pokazuje stan BRAK DOSTĘPU, a linki i wklejanie ID działają dalej.
 
+Od 31.12 status na górze mówi prawdę o każdym źródle: „Meta - BRAK DOSTĘPU, Google - BŁĄD” zamiast „bez wyników” (do 31.11 brak tokenu i awaria wyglądały jak „brak kandydatów”), z odmianą „1 kandydat / 2 kandydaci / 5 kandydatów”. Pod listami kandydatów jest notka „Jak to liczymy”: liczby reklam i odsetki dotyczą próbki (do 600 reklam po nazwie i 400 po domenie w Mecie, wynik zapytania BigQuery w Google), nie całej biblioteki.
+
+## 6b. Klient spoza zestawu (od 31.14)
+
+Rodzaj raportu „Konkurencja dla klienta, bez jego marki” jest dla analizy robionej dla klienta A, którego marki nie ma w danych (jeszcze się nie reklamuje albo nie mamy do niego dostępu). Analizujesz marki B, C i D, a raport mówi „analiza konkurencji dla A”, a nie „B na tle C i D”.
+
+Co się zmienia (liczby marek są te same co w porównaniu, zmienia się tylko to, jak je podsumowujemy):
+
+- **Żadna marka nie jest „Twoja”** w żadnym kanale (Meta, Google, TikTok, LinkedIn, kanały razem): bez gwiazdki, bez „Twoja marka”, bez „vs Ty”, bez kafli „Twój udział”. Filtr marek porównania nie blokuje już pierwszej marki.
+- **„Rynek w 5 sekund”** zamiast „W 5 sekund - X na tle konkurentów”: lider i jego udział, dwie największe marki razem (koncentracja rynku), szacowane wydatki wszystkich marek, **budżet na równy udział**. Bez estymacji: udziały w aktywnych reklamach, aktywne reklamy wszystkich marek, najwięcej nowych kreacji.
+- **Wnioski dla klienta** zamiast rekomendacji „co zrobić Ty”: budżet na równy udział, standard rynku w liczbie nowych kreacji, wideo jako standard, rynek promocyjny albo bez promocji, evergreeny do przeanalizowania, kalendarz (kto startuje wcześnie), marki, które przyspieszają. Każdy wniosek ma obserwację z liczbami, działanie, cel i sposób pomiaru.
+- **Raport HTML/PDF:** tytuł „Analiza konkurencji dla <klient>”, „Dla kogo” = klient, zdanie pod tytułem, że marki klienta nie ma w zestawie, okładka z kaflami rynku, w metodologii punkt „Dla kogo”, rozdziały „1 · Jak wygląda rynek” i „3 · Co z tego wynika dla klienta”. Logo i ustawienia raportu zapamiętywane przy kliencie, nie przy pierwszej marce.
+- **Prezentacja:** tytuł i „Dla kogo” jak w raporcie, slajd „Raport w skrócie” z rynkiem, oś czasu lidera rynku. **Plik dla AI:** instrukcja mówi wprost, że klienta nie ma w danych, a żadna marka nie jest „nasza”. **Excel:** rola „analizowana marka”, w arkuszu „Jak liczymy” wiersz „Dla kogo”. **Nazwy plików:** `RivalCore_<klient>_…`.
+- **Zmiana po analizie:** przełączenie rodzaju raportu po „Analizuj” albo po wczytaniu pliku przelicza opisy od razu, bez ponownego pobierania.
+
+**Jak liczymy udział w głosie bez klienta:** udział marki = jej szacowane wydatki ÷ suma szacowanych wydatków analizowanych marek. Klienta nie ma w zestawie, więc udziały sumują się do 100% między konkurentami. To obraz podziału rynku bez klienta: gdy klient zacznie się reklamować, jego udział zmniejszy udziały pozostałych proporcjonalnie do jego budżetu.
+
+**Jak liczymy budżet na równy udział:** suma szacowanych wydatków n analizowanych marek ÷ n, czyli średni budżet jednej marki. Marka, która wyda tyle (x), ma po wejściu x ÷ (suma + x) = 1 ÷ (n + 1) rynku, czyli równy udział. Przy tych samych założeniach CPM co dla konkurencji; realny CPM klienta może być inny.
+
+**Koncentracja:** dwie największe marki razem od 70% = „rynek skupiony u dwóch marek”, 50-70% = „średnio skupiony”, poniżej 50% = „budżety rozłożone na wiele marek”.
+
 ## 7. Raporty i eksporty
 
 Wszystko jest w menu „Eksport i zapis” przy nagłówku „Wyniki”. Pozycja bez danych w sesji jest wyszarzona i mówi, czego brakuje.
@@ -278,10 +378,11 @@ Wszystko jest w menu „Eksport i zapis” przy nagłówku „Wyniki”. Pozycja
   - rekomendacje są kartami na całą szerokość, a przyciski paska mają czytelny tekst także po najechaniu i w jasnym motywie,
   - zostają: sortowanie tabel, „Kopiuj link” (klawisz L), wyszukiwarka, motyw jasny/ciemny, symulator budżetu, dymki „skąd ta liczba”, hasło (AES-256-GCM) i przypomnienie o aktualności danych.
 - **Komentarze, kolejność sekcji, pełny raport HTML i raport danych (bez wniosków):** rozdział 8c.
-- **Raport PDF:** przez okno drukowania („Zapisz jako PDF”, skala 100%, „Grafika tła”). **Domyślnie skrót dla klienta** (ok. 15–20 stron przy 2 markach); „Pełny raport” i „Dla zarządu” to jedno kliknięcie. Od 31.6: okładka z kafelkami „W 5 sekund”, bez osobnej strony wniosków przy stronie „Raport w skrócie”, porównania w kolejności historii z nagłówkami-wnioskami, rekomendacje po dowodach i na całą szerokość strony, rodzaj danych jako mała etykieta w rogu bloku zamiast kolorowej ramki. Strona „Co jest w raporcie” tylko przy zaznaczonej opcji w „Dodatkowe”. Działa bez internetu.
+- **Raport PDF:** przez okno drukowania („Zapisz jako PDF”, skala 100%, „Grafika tła”). **Domyślnie skrót dla klienta** (ok. 15–20 stron przy 2 markach); „Pełny raport” i „Dla zarządu” to jedno kliknięcie. Od 31.6: okładka z kafelkami „W 5 sekund”, bez osobnej strony wniosków przy stronie „Raport w skrócie”, porównania w kolejności historii z nagłówkami-wnioskami, rekomendacje po dowodach i na całą szerokość strony, rodzaj danych jako mała etykieta w rogu bloku zamiast kolorowej ramki. Strona „Co jest w raporcie” tylko przy zaznaczonej opcji w „Dodatkowe”. Działa bez internetu. Od 31.15: duże bloki i tabele dzielą się między stronami (bez pustych stron z samym nagłówkiem), stopka każdej strony z nazwą raportu, daty dd.mm.rrrr i łączniki wg brand manualu w tekście raportu (`src/core/polish.js`). Od 31.16: przed drukiem raport układa strony (sekcja wystająca o kilka linijek jest lekko zmniejszona, krótka sekcja idzie dalej na tej samej stronie, tytuł nie zostaje sam na dole), na stronach z treścią jest bardzo jasny znak wodny „RivalCore by BeDigital”, a ostatnia strona to strona końcowa w stylu okładki: klient, okres, źródła danych, kontakt i dane spółki BeDigital (`BD_CONTACT`, `BD_COMPANY` w `src/meta/pptx.js`). Strona końcowa jest zawsze razem z okładką.
+- **„Zapisz jako PDF” w raporcie HTML** (od 31.15): drukuje zawsze w jasnym motywie i wraca do motywu widza; galeria na wydruku ma 12 pierwszych reklam. Do wysłania klientowi lepszy jest PDF z panelu raportu w RivalCore (okładka, pasy tytułowe, spis treści).
 - **Prezentacja PPTX:** do 15 edytowalnych slajdów (natywne tabele i wykresy), presety, motyw ciemny lub jasny, notatki prelegenta z zastrzeżeniami. Slajd bez danych sam się pomija.
-- **Excel:** ponad 20 arkuszy, same wartości, **bez formuł**. Nagłówki w stylu BeDigital (#0B0B0B / #EEEEEE), przypięty pierwszy wiersz. Osobno Meta, Google i oba kanały.
-- **Plik dla AI (.md):** prompt i dane do wklejenia w Claude albo ChatGPT. Prompt każe opierać się wyłącznie na danych z pliku i odróżniać dane od szacunków.
+- **Excel:** ponad 20 arkuszy, same wartości, **bez formuł**. Od 31.12 Excel Mety ma arkusz **„Jak liczymy”** (źródło, rodzaj liczby, prognoza vs średnia z okresu, porównanie okresów), a „Zakres danych” Google opisuje koszt jako średnią z okresu i środki widełek. Nagłówki w stylu BeDigital (#0B0B0B / #EEEEEE), przypięty pierwszy wiersz. Osobno Meta, Google i oba kanały.
+- **Plik dla AI (.md):** prompt i dane do wklejenia w Claude albo ChatGPT. Od 31.12 kolumna kosztu Mety bez okresu jest podpisana „prognoza przy obecnej aktywności”. Prompt każe opierać się wyłącznie na danych z pliku i odróżniać dane od szacunków.
 - **Pakiet do strategii (.zip):** wykresy PNG z logo, `fakty-do-strategii.csv`, pełny Excel, `CZYTAJ-MNIE.md`.
 
 **Raport bez Mety (od 31.8).** Raport HTML i PDF działa przy każdym kanale osobno i w dowolnym zestawie: sam Google, sam TikTok, sam LinkedIn albo kilka z nich, bez analizy Mety. Pozycja „Raport — PDF albo HTML” jest w menu „Eksport i zapis”, gdy jest analiza w którymkolwiek kanale. Wtedy:
@@ -300,9 +401,13 @@ Kiedy co: HTML do czytania na ekranie i telefonie, PDF do archiwum i druku, PPTX
 
 Wszystkie kwoty to **szacunki**. Żadna biblioteka reklam nie publikuje wydatków reklam komercyjnych. Szacunki służą do porównania marek między sobą, wszystkie marki liczymy tą samą metodą.
 
-### Środek widełek: średnia geometryczna, we wszystkich kanałach
+### Skąd ta liczba (od 31.12)
 
-Stawki podajemy jako widełki (min–max). Środek widełek to średnia geometryczna: √(min × max).
+Każda liczba na ekranie wyników i w raporcie HTML ma dymek (najechanie albo dotknięcie) z trzema rzeczami: **rodzaj** (czyste dane z biblioteki, obliczenie, poszlaka albo estymacja RivalCore), **jak liczymy** i **źródło**. Źródła są nazwane wprost: Meta Ad Library API, Google Ads Transparency Center (publiczny zbiór w BigQuery), skrypt konta Google Ads (Twoje konta, dane realne), TikTok Commercial Content API, LinkedIn Ad Library API, a dla kwot „estymacja RivalCore ze stawek branży”. Przy kosztach dymek mówi, czy to prognoza (Meta, „jeśli nic nie zmieni”), czy średnia z wybranego okresu (Google, TikTok, LinkedIn, Kanały razem). Bloki z wnioskami mają ikonę (i) z tym samym opisem. PDF dymków nie ma z natury, opis jest na stronie metodologii; Excel Mety ma arkusz „Jak liczymy”. Pełna lista sprawdzonych miejsc: `ZMIANY-31.12.md`.
+
+### Środek widełek: średnia geometryczna stawek (CPM, częstotliwość)
+
+Stawki podajemy jako widełki (min–max). Środek widełek stawek to średnia geometryczna: √(min × max). Uwaga (doprecyzowane w 31.12): dotyczy stawek i przedziałów zasięgu TikToka. Środek przedziału wyświetleń Google to nadal średnia arytmetyczna końców przedziału (tak było zawsze, liczby się nie zmieniły; wcześniejszy opis „we wszystkich kanałach” był nieprecyzyjny).
 
 - Przykład: CPM 10–25 zł daje środek 15,81 zł (średnia arytmetyczna dałaby 17,50 zł).
 - Od 30.0 tak samo liczy Google (wcześniej brał średnią arytmetyczną). To zmiana celowa: szacowany koszt środkowy Google spadł przez nią o kilka do kilkunastu procent, dolne i górne widełki się nie zmieniły. Powód: jeden wzór dla wszystkich kanałów i lepsze dopasowanie do szerokich widełek.
@@ -321,7 +426,7 @@ Stawki podajemy jako widełki (min–max). Środek widełek to średnia geometry
 
 ### Google
 
-- **Koszt = wyświetlenia ÷ 1000 × CPM formatu.** Domyślnie tekst 40–120 zł, grafika 4–14 zł, wideo 10–30 zł. Wyświetlenia to zakresy Google; kreacje z otwartym górnym zakresem liczymy dolną wartością.
+- **Koszt = wyświetlenia ÷ 1000 × CPM formatu.** Domyślnie tekst 40–120 zł, grafika 4–14 zł, wideo 10–30 zł. „Szac. koszt / mies.” to koszt okresu ÷ liczba dni × 30, czyli średnia z okresu (od 31.12 tak podpisane na kaflach). Tak samo TikTok i LinkedIn. Wyświetlenia to zakresy Google; kreacje z otwartym górnym zakresem liczymy dolną wartością.
 - **Horyzont kompletnych danych** (skala dni): Google dosyła statystyki partiami, więc liczymy do najpóźniejszego dnia, do którego sięga co najmniej połowa ostatnio aktywnych kreacji. Ma wyłącznik w ustawieniach Google.
 - **Granica danych** (skala tygodni): ostatni tydzień, w którym suma wyświetleń wszystkich analizowanych marek sięga co najmniej 15% mediany tygodnia. Po nim linia Google jest urwana, a odcinek zakreskowany jako „brak danych, nie zero”. Nie ma wyłącznika, bo to fakt o zbiorze.
 
@@ -345,6 +450,7 @@ Stawki podajemy jako widełki (min–max). Środek widełek to średnia geometry
 - W kanale: udział marki w sumie szacowanych wydatków, aktywnych reklam albo zasięgu wszystkich analizowanych marek.
 - **Wszystkie kanały razem:** dla każdej marki sumujemy szacowany miesięczny koszt (średnia z okresu) ze wszystkich kanałów, a udział = suma marki ÷ suma wszystkich marek. Kanał, w którym rynek wydaje więcej, waży więcej; wagi kanałów są pokazane. Obok wariant z równymi wagami kanałów.
 - Wymaga co najmniej dwóch kanałów.
+- **Klient spoza zestawu (od 31.14):** te same wzory, ale bez klienta w sumie. Udziały sumują się do 100% między analizowanymi markami; gdy klient zacznie się reklamować, jego udział zmniejszy udziały pozostałych. Rozdział 6b.
 
 ### Inne wskaźniki
 
@@ -526,7 +632,16 @@ Każde źródło pokazuje jeden z czterech stanów. Nie mylimy usterki z wynikie
 
 ### Otwarte błędy
 
-- Brak znanych otwartych błędów w 31.11 (79/79 testów).
+- Brak znanych otwartych błędów w 31.14 (111/111 testów).
+- Naprawione w 31.13 (BŁĄD): podsumowanie kroku 5 i pasek kroków liczyły też marki z wczytanej analizy, których nie było w kroku 3 („Analiza obejmie 8 marek”, a „Analizuj” pobierał 6).
+- Naprawione w 31.13 (BŁĄD): okres w nazwie pliku raportu HTML i Excela Mety brał się z pola okresu, a nie z analizy. Analiza z pół roku po zmianie pola na „ostatni miesiąc” dawała plik „…_30-dni_…”. Teraz okres jest z analizy. Pliki Google, TikToka i całej analizy nadal biorą okres z pola (patrz BRAK FUNKCJI).
+- Naprawione w 31.12 (BŁĄD): przy każdym wybranym okresie (także domyślnym „ostatnie pół roku”) migawki się nie zapisywały i zakładka „Zmiany” nigdy nie działała.
+- Naprawione w 31.12 (BŁĄD): ustawienia raportu (logo, okładka, „Dla kogo”, tytuł prezentacji) były jedne dla całej przeglądarki, więc raport następnego klienta dostawał logo poprzedniego.
+- Naprawione w 31.12 (BŁĄD): „Eksport / Import” zestawów gubił konta Google (`AR…`), TikToka i LinkedIna.
+- Naprawione w 31.12 (BŁĄD): w kroku 4 Meta samo CPM min albo min > max było po cichu ignorowane przy znaczniku „zmienione”.
+- Naprawione w 31.12 (BŁĄD): „Szukaj kont” pisało „bez wyników” także przy braku tokenu i awarii; „1 kandydatów”.
+- Naprawione w 31.12 (BŁĄD): Meta w kroku 2 nie miała „Sprawdź połączenie” (README twierdziło inaczej), a „połączenie gotowe” znaczyło tylko wklejony token.
+- Naprawione w 31.12 (BŁĄD w opisach liczb): TikTok „unikalni odbiorcy, suma po reklamach” (suma zasięgu reklam nie jest liczbą unikalnych osób); stopka raportu wymieniała jako źródło szacunków tylko Metę i Google; „Szac. koszt / mies.” Google, TikToka i LinkedIna był średnią z okresu bez podpisu; plik dla AI nie mówił, że koszt Mety bez okresu to prognoza.
 - Naprawione w 31.11 (BŁĄD): stawki Google, TikToka i LinkedIna oraz wszystkie „Własne ustawienia tej marki” w kroku 4 przeliczały się dopiero po wyjściu z pola (klik obok, Tab, Enter), a pola Mety od razu. Teraz każde pole liczbowe przelicza się po ok. 0,5 s przerwy w pisaniu, kursor zostaje w polu, a wyjście z pola nie liczy drugi raz.
 - Naprawione w 31.11 (BŁĄD): po zmianie stawek Google, TikToka albo LinkedIna kafle „Meta i Google razem”, werdykt „W 5 sekund” i mapa postaw w widoku Mety zostawały ze starymi liczbami do kolejnego kliknięcia. Teraz odświeżają się razem.
 - Naprawione w 31.11 (BŁĄD): w sandboxie korekt wpisana korekta zasięgu albo realny budżet nie działały, dopóki nie zaznaczyło się „korekty włączone”, i nie było widać dlaczego. Teraz wpis sam zaznacza to pole, a sandbox liczy się bez „Przelicz” (przycisk został). Pola „Założenia dla poszczególnych marek” pokazują od razu to samo co sandbox.
@@ -539,6 +654,16 @@ Każde źródło pokazuje jeden z czterech stanów. Nie mylimy usterki z wynikie
 - **Prognoza kosztu dla Google.** Centrum przejrzystości podaje wyświetlenia narastająco, bez dziennego tempa, więc w Google liczymy tylko średnią z okresu.
 - **Teksty reklam Google.** Zbiór ich nie ma, więc argumenty, rabaty, brief i mapa wolnych pól liczą tylko Metę i są tak podpisane.
 - **Wyniki reklam konkurencji** (CTR, konwersje, ROAS): nie publikuje ich żadna biblioteka.
+- **„Znajdź konto” dla wszystkich marek naraz** (Meta): każde wyszukiwanie pobiera do 1000 reklam, więc przy kilku markach szybko zużywa limit API. Jest przycisk przy każdej marce osobno.
+- **Dymki w PDF:** wydruk nie ma najechania; opis liczb jest na stronie metodologii.
+- **Wspólne zestawy dla zespołu** (bez pliku): zestawy żyją w jednej przeglądarce i przechodzą przez „Eksport / Import”. Wspólne miejsce (repozytorium, Dysk) wymaga decyzji o przechowywaniu i dostępach.
+- **Automatyczne odświeżanie co miesiąc:** bez serwera i bez trzymania tokenów nie da się tego zrobić.
+- **Migawki „Zmian” między komputerami bez pliku:** migawki są w przeglądarce; na innym komputerze trzeba „Eksport / Import migawek” (Więcej ustawień pobierania Mety).
+- **Klient spoza zestawu (31.14) - rekomendacje kanałów Google, TikToka i LinkedIna** są wtedy puste, bo wszystkie dotyczą „Ty vs konkurencja”. Wnioski dla klienta są z Mety; „Najważniejsze w skrócie” kanałów zostaje.
+- **Klient spoza zestawu - luki komunikacyjne, demograficzne i symulator „co jeśli wydam X”** wymagają liczb marki klienta, więc ich nie ma. Zastępuje je „budżet na równy udział”.
+- **Klient spoza zestawu - kolumna „Twoja marka”** w Excelach Google, TikToka i LinkedIna zostaje pusta, żeby nie zmieniać układu plików.
+- **Przełączenie klienta „do zestawu”** gdy zacznie się reklamować: ręcznie (rodzaj raportu „Porównanie z konkurencją” + jego marka).
+- **Okres w nazwie pliku Google, TikToka i całej analizy:** brany z pola okresu (Meta: z analizy, od 31.13).
 
 - **Rozpoznawanie kategorii z obrazu lub wideo.** Kategoria jest rozpoznawana tylko po tekście reklamy. Reklamy bez tekstu i katalogowe trafiają do „trudne do określenia” i trzeba je przypisać ręcznie (podgląd kreacji przez link do biblioteki).
 - **Zawężenie kategorii dla Google i TikToka.** Brak tekstu reklam w ich bibliotekach.
@@ -595,7 +720,7 @@ Liczby i eksporty:
 
 ## 13. Kod źródłowy, budowanie i testy
 
-Źródła są w `rivalcore-31.10-zrodla.zip`. Budowanie: Vite + `vite-plugin-singlefile`, wynik to jeden plik `dist/index.html` ze wszystkim w środku.
+Źródła są w `rivalcore-31.12-zrodla.zip`. Budowanie: Vite + `vite-plugin-singlefile`, wynik to jeden plik `dist/index.html` ze wszystkim w środku.
 
 ### Budowanie
 
@@ -611,7 +736,7 @@ Liczby i eksporty:
 - `src/tiktok/`, `src/linkedin/`: klienci API, analizy, panele.
 - `src/adapters/` + `src/model/ad.js`: wspólny model reklamy dla wszystkich źródeł.
 - `src/sov/`: udział w głosie ze wszystkich kanałów. `src/explorer/`: galeria, filtry, oś czasu.
-- `src/ui/layout.js`: ekran startowy w pięciu krokach. `src/ui/live.js` (31.11): przeliczanie pól liczbowych w trakcie pisania. `src/finder/finder.js` (31.11): zakładka „Szukaj kont”. `src/ui/scope.js`: nadpisania marka → platforma. `src/ui/panel314.js`: panel 31.4 (rodzaj raportu, kraje, okresy, estymacje, (i), wstążka wyników). `src/report/noest.js`: raport bez wydatków (31.9, eksporty 31.10).
+- `src/ui/layout.js`: ekran startowy w pięciu krokach. `src/ui/live.js` (31.11): przeliczanie pól liczbowych w trakcie pisania. `src/finder/finder.js` (31.11): zakładka „Szukaj kont”. Od 31.12 w `src/core/`: `why.js` (dymki „skąd ta liczba” i źródła), `setparts.js` (konta kanałów w zestawie), `report-prefs.js` (ustawienia raportu per klient), `anload.js` (plik całej analizy i jedno wczytywanie), `filename.js` (nazwy plików). `src/ui/scope.js`: nadpisania marka → platforma. `src/ui/panel314.js`: panel 31.4 (rodzaj raportu, kraje, okresy, estymacje, (i), wstążka wyników). `src/report/noest.js`: raport bez wydatków (31.9, eksporty 31.10).
 - `src/report/runtime.js`, `src/styles/report.css`: raport HTML.
 - `src/core/`: wersja, formatowanie, daty, stany źródeł, styl Excela.
 - `worker/`: pośrednicy Cloudflare (wdrażani osobno).
@@ -639,13 +764,19 @@ Wzorzec testów zaktualizowany w 31.9 tylko o jedną zmianę z 31.6: arkusz „T
 - `npm test`: budowanie, testy jednostkowe (`unit.mjs`, `unit_tiktok.mjs`, `unit_worker.mjs`, `unit_proxy.mjs`, `unit_v31.mjs`) i testy w przeglądarce (`python3 -I tests/run_all.py`, Playwright + openpyxl).
 - `npm run test:unit`: same testy jednostkowe.
 - Testy w przeglądarce sprawdzają m.in. wszystkie zakładki, TikTok i LinkedIn na atrapie API, brak kluczy w plikach, Excel, plik dla AI, raport HTML, PPTX, 5 szerokości ekranu bez przewijania w poziomie.
-- **Złoty wzorzec** (`tests/golden.json`): liczby marek, rekomendacje, plik dla AI i arkusze Excela muszą wyjść identycznie. Celowa zmiana liczb wymaga `python3 -I tests/run_all.py --write-golden` i opisu w historii wersji.
+- Od 31.12 testy obejmują m.in. zestaw jako cały klient, ustawienia raportu innej marki, plik całej analizy, test tokenu Meta na atrapie API, „Znajdź konto” z kroku 4, „Zmiany” przy okresie, dymki przy każdym kafelku Mety, Google i Kanałów razem oraz w raporcie HTML, arkusz „Jak liczymy”, nazwy plików. Atrapa analizy Google: `tests/fixtures/google_analysis.json` (dane wymyślone).
+- **Złoty wzorzec** (`tests/golden.json`): liczby marek, rekomendacje, plik dla AI i arkusze Excela muszą wyjść identycznie. Celowa zmiana liczb wymaga `python3 -I tests/run_all.py --write-golden` i opisu w historii wersji. W 31.12 wzorzec zmieniony tylko w tekstach: podpis kolumny kosztu w pliku dla AI i nowy arkusz „Jak liczymy”; liczby bez zmian.
 - Dostęp testów do wnętrza aplikacji (`window.RC`) włącza tylko adres z `?test`.
 
 ## 14. Historia wersji (skrót)
 
 Pełny dziennik zmian jest w `README-archiwum-do-31.4.md`.
 
+- **31.16** (9.12.2026): PDF bez samotnych zdań i pustych połówek stron (układanie stron przed drukiem, `src/core/pagefit.js`), znak wodny „RivalCore by BeDigital” na stronach z treścią, strona końcowa jako para dla okładki (klient, okres, źródła, dane BeDigital). BŁĄD naprawiony: szara plama na jasnej okładce. 119/119 testów.
+- **31.15** (9.12.2026): eksporty PDF i HTML pod klienta: BŁĘDY naprawione (nieczytelny wydruk z raportu HTML w ciemnym motywie, puste strony PDF z samym nagłówkiem, kafle rynku w PDF jako zwykły tekst), stopka PDF z nazwą raportu, „Raport w skrócie” na jednej stronie, kolory i daty wg brand manualu (trzecia marka złota, „dobrze” niebieskie), bez powtórki kafli w HTML, pełne nazwy w menu, telefon, galeria. Przejście całej aplikacji 31.14 vs 31.15: nic nie zniknęło. Testy 115/115.
+- **31.14** (8.12.2026): rodzaj raportu „Konkurencja dla klienta, bez jego marki” (klient jako odbiorca raportu, osobno od analizowanych marek): pole klienta w kroku 3, szablon w kroku 1, „Dla kogo” w kroku 5, „Rynek w 5 sekund” i wnioski dla klienta, żadna marka nie jest „Twoja” w żadnym kanale, raport/PDF/PPTX/AI/Excel z „Analizą konkurencji dla <klient>”, zestawy i pliki analizy pamiętają wybór. Stary tryb bez zmian. Testy 111/111, liczby we wzorcu bez zmian.
+- **31.13** (7.12.2026): „Zmiany od ostatniej analizy” na porównaniu marek i w raporcie, szablony analizy w kroku 1, „↑ Zmień ustawienia” przy wynikach, krótszy krok 4 Mety (ok. 1/3 krótszy przy 6 markach), pasek i kroki na telefonie bez ucinania, zwinięta nota o zasięgu, przycisk „O narzędziu / Zwiń opis”; BŁĘDY: marki z pliku w podsumowaniu kroku 5, okres w nazwie pliku raportu. Instrukcja dostępu do TikToka i LinkedIna od zera. Testy 102/102, liczby we wzorcu bez zmian.
+- **31.12** (7.12.2026): zestaw = cały klient (konta Google/TikTok/LinkedIn i ustawienia raportu per klient, bez cudzego logo), „Zmiany” przy wybranym okresie, plik całej analizy i jedno „Wczytaj analizę”, „Sprawdź połączenie” Mety, „Znajdź konto” z kroku 4, widoczne błędy we „Własnych ustawieniach marki”, prawdziwy status w „Szukaj kont”, krok 5 z krajami, okresem i zapisem zestawu, jeden układ nazw plików, dymki „skąd ta liczba” ze źródłem przy każdej liczbie, poprawione opisy liczb. Testy 94/94, liczby we wzorcu bez zmian.
 - **31.11** (3.12.2026): przeliczanie w trakcie pisania we wszystkich polach liczbowych (wcześniej część pól czekała na klik obok), sandbox korekt bez „Przelicz”, odświeżanie widoku Mety po zmianie stawek innych kanałów, zakładka „Szukaj kont” (Meta + Google, zapis kilku kont naraz do marki, sprawdzenie po linku, czy konto prowadzi teraz reklamy), większy napis RivalCore. Testy 79/79, liczby we wzorcu bez zmian.
 - **31.10** (30.11.2026): raport bez wydatków także w Excelu, PowerPoincie i pliku dla AI, bez zakładki „Kanały razem” na ekranie; znacznik „z / bez estymacji wydatków” w raporcie HTML i na okładce PDF; zestaw klienta pamięta wybór estymacji; wrócił przycisk „+ konto” (kilka stron jednej marki w Mecie), który od 31.2 był schowany w kroku 4 za jednym polem „po przecinku”. Kategoria produktu: nagłówki, werdykt i kafle bez mieszania zawężonej Mety z Google całej marki, podpisy „cała marka” przy Google i TikToku, przy wybranym okresie nagłówki, rankingi i eksporty liczą budżet jako średnią z okresu (prognoza osobno, podpisana), pozycja w PowerPoincie na tej samej bazie co udział. Testy 65/65.
 - **31.9** (30.11.2026): połączenie 31.8 z linią 31.4. Zmiany 31.5–31.8 przeniesione do źródeł, testy 59/59 (nowe: kategoria, komentarze, raport danych, raport bez Mety, odmiana dni, raport bez wydatków). Odznaczone estymacje = raport bez wydatków na ekranie i w raportach HTML/PDF.
