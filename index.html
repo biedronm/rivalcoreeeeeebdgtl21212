@@ -2714,6 +2714,30 @@ function baseParams(region) {
 }
 const FIELDS_BASIC = "id,page_id,page_name,ad_delivery_start_time,ad_delivery_stop_time,eu_total_reach,publisher_platforms,ad_creative_bodies,ad_creative_link_titles,ad_creative_link_captions,ad_creative_link_descriptions";
 const FIELDS_DEMO = FIELDS_BASIC + ",target_ages,target_gender,target_locations,age_country_gender_reach_breakdown";
+const pgNz = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, "");
+const pgSim = (a, b) => {
+  const n = pgNz(a), m = pgNz(b);
+  return !!(n && m && (n.includes(m) || m.includes(n)));
+};
+function fixWrongMain(list2) {
+  const out = [];
+  for (const r of list2) {
+    if (!r.isMain || !r.cands || !r.cands.length || !r.brand || pgSim(r.pageName, r.brand) || (r.pages || []).some((p) => pgSim(p.name, r.brand))) continue;
+    out.push({ brand: r.brand, page: r.pageName });
+    r.isMain = false;
+    r.wrongMain = r.brand;
+    r.brand = r.pageName;
+    r.key = limKey(r.pageName, r.pageId);
+  }
+  if (!out.length) return { list: list2, out };
+  const seen = new Set();
+  return { list: list2.filter((r) => {
+    const k = String(r.pageId);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }), out };
+}
 async function findPage(brand, region, label) {
   const ads = await fetchAll({ ...baseParams(region), search_terms: brand, fields: "page_id,page_name" }, 1e3, `${label}: szukam reklamodawcy`);
   if (!ads.length) return [];
@@ -2723,13 +2747,15 @@ async function findPage(brand, region, label) {
     counts[a.page_id] = (counts[a.page_id] || 0) + 1;
     names[a.page_id] = a.page_name || "";
   }
-  const b = brand.toLowerCase().trim();
-  const score = (pid) => {
-    const n = names[pid].toLowerCase().trim();
-    const s = n === b ? 3 : n.startsWith(b) || b.startsWith(n) ? 2 : n.includes(b) || b.includes(n) ? 1 : 0;
-    return s * 1e6 + counts[pid];
+  const nz = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, "");
+  const b = nz(brand);
+  const sim = (pid) => {
+    const n = nz(names[pid]);
+    if (!n || !b) return 0;
+    return n === b ? 3 : n.startsWith(b) || b.startsWith(n) ? 2 : n.includes(b) || b.includes(n) ? 1 : 0;
   };
-  return Object.keys(counts).sort((x, y) => score(y) - score(x)).slice(0, 8).map((pid) => ({ id: pid, name: names[pid], count: counts[pid] }));
+  const score = (pid) => sim(pid) * 1e6 + counts[pid];
+  return Object.keys(counts).sort((x, y) => score(y) - score(x)).slice(0, 8).map((pid) => ({ id: pid, name: names[pid], count: counts[pid], match: sim(pid) }));
 }
 function parsePageId(v) {
   v = (v || "").trim();
@@ -12051,6 +12077,9 @@ async function loadMetaObj(d, fname) {
       reanalyze(x);
       return x;
     });
+    const fx = fixWrongMain(results);
+    results = fx.list;
+    if (fx.out.length) audMsg += ` Uwaga: plik miał jako „Twoją markę” stronę ${fx.out.map((x) => `„${x.page}” (wpisano „${x.brand}”)`).join(", ")} - jej nazwa nie pasuje do marki, więc traktuję ją jako konkurenta. Twoją markę w Meta pobierz ponownie z ID strony.`;
     commLoad(d.comm);
     renderAsm();
     view.top = results.length > 1 ? "cmp" : results[0].uid;
@@ -17092,6 +17121,7 @@ async function analyzeOne(job, region, label) {
   if (!pageId) {
     cands = await findPage(job.brand, region, label);
     if (!cands.length) throw new EmptyResult(`Meta nie ma reklam dla „${job.brand}” (obszar: ${regionLabel(region)}). Zapytanie się udało — marka nie reklamuje się tu albo w bibliotece występuje pod inną nazwą (wpisz ID strony).`);
+    if (!cands[0].match) throw new EmptyResult(`nie znalazłem w Meta strony o nazwie podobnej do „${job.brand}” (obszar: ${regionLabel(region)}). Fraza występuje w reklamach innych stron (najczęściej: ${cands.slice(0, 3).map((c) => `„${c.name || c.id}”`).join(", ")}), ale nie podstawiam cudzej strony za tę markę. Wpisz ID strony albo link do niej w Bibliotece reklam.`);
     pageId = cands[0].id;
     pageName = cands[0].name;
   }
