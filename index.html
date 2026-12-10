@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RivalCore · BeDigital</title>
+<title>RivalCore 31.17 · BeDigital</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300&family=Montserrat:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" crossorigin="anonymous">
@@ -6436,7 +6436,7 @@ function pdfOpts() {
     return null;
   }
   o.brands = known;
-  const main = results.find((r) => r.isMain) || results[0] || rcVMain();
+  const main = rcMainOf(results);
   const prefs = { author: o.author, client: o.client, lastBrand: rivals() ? audClient() : main.pageName, forBrand: rivals() ? audClient() : ($("brand") && $("brand").value || "").trim(), sections: [...o.secs], cover: o.cover, toc: o.toc, exp: o.exp, v22: 1, v316: 1 };
   if (o.logo && o.logo.length < 4e5) prefs.logo = o.logo;
   store$1.set(PDF_KEY$1, JSON.stringify(prefs));
@@ -6538,7 +6538,7 @@ function endPageHtml(o, main, cover) {
 function generatePdf() {
   const o = pdfOpts();
   if (!o) return;
-  const main = results.find((r) => r.isMain) || results[0] || rcVMain();
+  const main = rcMainOf(results);
   $("report").innerHTML = buildReport(o);
   estStrip($("report"));
   try {
@@ -6780,7 +6780,7 @@ function appReportSections(o) {
   }
   rcStoryOrder(S2);
   rcOrderSections(S2, o.order);
-  return { S: S2, sel: sel2, main: main || rcVMain() };
+  return { S: S2, sel: sel2, main: sel2.find((r) => r.isMain) || rcMainOf(sel2) };
 }
 function appReportShell(o, data, css, fonts) {
   const EXEC_IDS = ["exec", "summary", "x-sov", "cmp-sov", "g-sov", "g-rz", "recs", "method"];
@@ -6799,6 +6799,7 @@ function appReportShell(o, data, css, fonts) {
   build();
   const client = o.client || (rivals() ? audClient() || "Analiza konkurencji" : main.pageName);
   const title = o.title || "Raport reklam konkurencji";
+  const offHtml = rcMainOff(sel2, main) ? `<div class="rch-aud"><b>${esc$b(main.pageName)}</b> (Twoja marka) nie ma reklam w wynikach Meta, więc w częściach Meta porównujemy tylko ${sel2.length} ${plPL(sel2.length, "konkurenta", "konkurentów", "konkurentów")}. Na tle konkurencji pokazujemy ją w kanale ${esc$b(rcChanName())}.</div>` : "";
   const audHtml = rivals() && sel2.length && noMain(sel2) ? `<div class="rch-aud">Analiza konkurencji${audClient() ? ` dla <b>${esc$b(audClient())}</b>` : ""}: ${sel2.length} ${plPL(sel2.length, "analizowana marka", "analizowane marki", "analizowanych marek")}${audClient() ? `, marki ${esc$b(audClient())} nie ma w zestawie` : ""}. Udziały liczymy między analizowanymi markami.</div>` : "";
   const chans = [...sel2.length ? ["Meta"] : [], ...!sel2.length && rcLI() ? ["LinkedIn"] : [], ...rcG() ? ["Google Ads"] : [], ...S2.some((x) => (x.src || x.cat) === "TikTok") ? ["TikTok"] : [], ...S2.some((x) => (x.src || x.cat) === "LinkedIn") ? ["LinkedIn"] : []];
   const favicon = (() => {
@@ -6808,6 +6809,7 @@ function appReportShell(o, data, css, fonts) {
     return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
   })();
   const kpi = (() => {
+    if (main.virtual) return [];
     try {
       const cb = rcCombo(sel2), cbm = cb && cb.of(main), kp = main.s;
       const mny = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace(".", ",") + " mln" : v >= 1e4 ? Math.round(v / 1e3) + " tys." : fmt(Math.round(v));
@@ -7022,10 +7024,10 @@ ${fonts ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel=
   <div class="rch-eb">Raport konkurencji | ${esc$b(chans.join(" + "))}</div>
   <h1>${esc$b(title)}</h1>
   <div class="sub">${esc$b(client)}${o.author ? " | " + esc$b(o.author) : ""} | dane na ${rcDate(iso(todayUTC))} | ${estOn() ? "z estymacjami wydatków" : "bez estymacji wydatków"}</div>
-  ${audHtml}
-  <div class="rch-brands">${!sel2.length ? rcChanBrandChips() : ""}${sel2.map((r, i) => `<span class="rch-b"><i style="background:${color(i)}"></i>${esc$b(r.pageName)}${r.isMain && sel2.length > 1 ? "<em>Twoja marka</em>" : ""}</span>`).join("")}</div>
+  ${audHtml}${offHtml}
+  <div class="rch-brands">${!sel2.length ? rcChanBrandChips() : ""}${rcMainOff(sel2, main) ? `<span class="rch-b"><i style="background:var(--muted)"></i>${esc$b(main.pageName)}<em>Twoja marka</em></span>` : ""}${sel2.map((r, i) => `<span class="rch-b"><i style="background:${color(i)}"></i>${esc$b(r.pageName)}${r.isMain && sel2.length > 1 ? "<em>Twoja marka</em>" : ""}</span>`).join("")}</div>
   ${(() => {
-    if (!sel2.length) return rcChanHeroHtml(o);
+    if (!sel2.length || rcMainOff(sel2, main)) return rcChanHeroHtml(o);
     const hx = rcHeroX5(sel2);
     if (hx && o.facts) hx.verdict = "";
     return hx ? rcX5Html(hx) : kpi.length ? `<div class="rckpi">${kpi.map(([v, l, sub]) => `<div><div class="v" data-count>${esc$b(v)}</div><div class="l">${esc$b(l)}</div>${sub ? `<div class="s">${esc$b(sub)}</div>` : ""}</div>`).join("")}</div>` : "";
@@ -7090,7 +7092,7 @@ async function exportReportHtml() {
       if (btn) btn.disabled = false;
       return;
     }
-    const main = results.find((r) => r.isMain) || results[0] || rcVMain();
+    const main = rcMainOf(results);
     setStatus("Buduję raport HTML…");
     await new Promise((r) => setTimeout(r, 30));
     const mode = ($("pdfHtmlMode") || {}).value === "print" ? "print" : "app";
@@ -7279,6 +7281,7 @@ function deliverHtml(doc, o, main, btn, mode) {
 function buildReport(o) {
   const sel2 = results.filter((r) => o.brands.includes(r.uid));
   const mk2 = rivals() && noMain(sel2) && sel2.length > 1;
+  const vMain = !mk2 && !sel2.some((r) => r.isMain) ? rcMainOf(sel2) : null, off = rcMainOff(sel2, vMain);
   const main = sel2.find((r) => r.isMain) || (mk2 ? mkData(sel2).lead : sel2[0]);
   if (!main && !results.length && rcAnyData()) return buildReportNoMeta(o);
   if (!main) throw new Error("żadna z zaznaczonych marek nie jest już w wynikach — uruchom analizę albo otwórz panel raportu na nowo");
@@ -7315,12 +7318,12 @@ function buildReport(o) {
         <div class="rp-hero-txt">
           <div class="kicker">RivalCore · raport konkurencji · ${rcG() ? "Meta + Google Ads" : "Facebook i Instagram"}</div>
           <h1>${esc$b(o.title)}</h1>
-          <p>${mk2 ? `Analiza ${sel2.length} marek konkurencji${audClient() ? ` dla ${esc$b(audClient())} - marki klienta nie ma w zestawie` : " - marki klienta nie ma w zestawie"}` : sel2.length > 1 ? `${esc$b(main.pageName)} na tle ${sel2.length - 1} ${sel2.length - 1 === 1 ? "konkurenta" : "konkurentów"}` : `Analiza reklam marki ${esc$b(main.pageName)}`} · emisja: ${esc$b(regionLabel(main.region))}${fl ? ` · ${esc$b(fl)}` : ""}</p>
+          <p>${off ? `${esc$b(vMain.pageName)} na tle ${sel2.length} ${sel2.length === 1 ? "konkurenta" : "konkurentów"} - Twoja marka nie ma reklam w Meta, porównanie z nią w kanale ${esc$b(rcChanName())}` : mk2 ? `Analiza ${sel2.length} marek konkurencji${audClient() ? ` dla ${esc$b(audClient())} - marki klienta nie ma w zestawie` : " - marki klienta nie ma w zestawie"}` : sel2.length > 1 ? `${esc$b(main.pageName)} na tle ${sel2.length - 1} ${sel2.length - 1 === 1 ? "konkurenta" : "konkurentów"}` : `Analiza reklam marki ${esc$b(main.pageName)}`} · emisja: ${esc$b(regionLabel(main.region))}${fl ? ` · ${esc$b(fl)}` : ""}</p>
         </div>
         ${det2}
       </div>
       <div class="rp-cover-kpis">${(() => {
-      const hx = rcHeroX5(sel2);
+      const hx = off ? rcChanX5() : rcHeroX5(sel2);
       return hx ? hx.tiles.map(([v, l, sb]) => `<div><div class="v">${esc$b(v)}</div><div class="l">${esc$b(l)}${sb ? `<span class="rp-x5s">${esc$b(sb)}</span>` : ""}</div></div>`).join("") : `
         <div><div class="v">${kp.n30 == null ? "—" : fmt(kp.n30)}</div><div class="l">nowe reklamy w 30 dni<br><span class="rp-kch">indeks aktywności ${main.idx.index}/100</span></div></div>
         <div><div class="v">${fmt(kAct)}</div><div class="l">aktywne reklamy${sub2 ? `<br><span class="rp-kch">${esc$b(sub2)}</span>` : ""}</div></div>
@@ -7626,7 +7629,7 @@ function renderSbx(keep) {
 }
 function openPdfPanel() {
   const card = $("pdfCard");
-  const main = results.find((r) => r.isMain) || results[0] || rcVMain();
+  const main = rcMainOf(results);
   const R14 = rivals(), cl = audClient(), pKey = R14 ? cl : main && main.pageName;
   const p = R14 ? prefsFor(pdfPrefs(), cl) : prefsFor(pdfPrefs(), main && main.pageName, $("brand") && $("brand").value);
   const defTitle = R14 ? `Analiza konkurencji${cl ? ` dla ${cl}` : ""}` : !results.length ? `${main.pageName} — reklamy w kanale ${rcChanName()}` : results.length > 1 ? `${main.pageName} na tle konkurencji` : `${main.pageName} — analiza reklam`;
@@ -10131,7 +10134,7 @@ const LI = {
     };
   }
 };
-const EXH = { facets: () => null, status: () => null, open: /* @__PURE__ */ new Set() };
+const EXH = { facets: () => null, status: () => null, probe: () => ({}), open: /* @__PURE__ */ new Set() };
 const NO_TOPIC = "(bez tematu)";
 const FMT_KEYS = ["TEXT", "IMAGE", "VIDEO", "OTHER"];
 const FMT_NAME = { TEXT: "tekst (wyszukiwarka)", IMAGE: "grafika", VIDEO: "wideo", OTHER: "inny format" };
@@ -10237,9 +10240,9 @@ function statusLine(S2, e) {
   return `wyłączono ${NF$2.format(S2.n)} ${S2.n === 1 ? "kreację" : S2.n % 10 >= 2 && S2.n % 10 <= 4 && (S2.n % 100 < 10 || S2.n % 100 >= 20) ? "kreacje" : "kreacji"} z okresu (${pct$1(S2.share)} wyświetleń marki)`;
 }
 function exclPanelHtml(bk, name, F2, S2, opts2 = {}) {
-  const e = exclOf(bk), open = opts2.open || !opts2.results && !exclEmpty(e);
+  const e = exclOf(bk), more = opts2.open || !opts2.results && (e.fmts.length || e.payers.length || e.regs.length || e.from || e.to || e.cids.length);
   const box = (attr2, val, on2, label, n) => `<label class="rc-exc-o${on2 ? "" : " off"}"><input type="checkbox" data-exc="${attr2}" value="${esc$3(val)}"${on2 ? " checked" : ""}><span>${esc$3(label)}</span>${n != null ? `<small>${NF$2.format(n)}</small>` : ""}</label>`;
-  const list2 = (attr2, found, chosen, label) => {
+  const list2 = (attr2, found, chosen, label, hint) => {
     const have = new Map(found || []);
     chosen.forEach((x) => {
       if (![...have.keys()].some((k) => low(k) === low(x))) have.set(x, null);
@@ -10247,19 +10250,26 @@ function exclPanelHtml(bk, name, F2, S2, opts2 = {}) {
     const items = [...have.entries()];
     if (!items.length) return "";
     const isEx = (v) => chosen.some((x) => low(x) === low(v));
-    return `<div class="rc-exc-g"><div class="rc-exc-h">${label}</div><div class="rc-exc-l">${items.map(([v, n]) => box(attr2, v, !isEx(v), v, n)).join("")}</div></div>`;
+    return `<div class="rc-exc-g"><div class="rc-exc-h">${label}</div>${hint || ""}<div class="rc-exc-l">${items.map(([v, n]) => box(attr2, v, !isEx(v), v, n)).join("")}</div></div>`;
   };
-  const topics = F2 ? list2("topic", F2.topics, e.topics, "Tematy reklam według Google (odznacz, żeby wyłączyć)") : `<div class="rc-exc-g"><div class="rc-exc-h">Tematy reklam według Google</div><div class="hint">Lista tematów z liczbą kreacji pojawi się po pierwszym pobraniu danych Google tej marki.${e.topics.length ? ` Teraz wyłączone: ${esc$3(e.topics.join(", "))}.` : ""}</div></div>`;
-  const noT = F2 && F2.total && F2.topics.length === 1 && F2.topics[0][0] === NO_TOPIC ? `<div class="hint">Google nie przypisał tematu żadnej kreacji tej marki, więc tematem nie da się ich rozdzielić (brak danych w źródle, nie błąd RivalCore). Użyj formatu, płatnika, daty albo ID kreacji.</div>` : "";
+  const src = F2 && F2.src ? `<div class="hint rc-exc-src">${esc$3(F2.src)}</div>` : "";
+  const pr = opts2.probe || {};
+  const probeBtn = pr.can ? `<button type="button" class="mini" data-exc-probe>${F2 ? "Odśwież tematy" : "Pokaż tematy tej marki"}</button>` : "";
+  const topics = F2 && F2.topics.length ? list2("topic", F2.topics, e.topics, "Tematy reklam według Google - odznacz temat, żeby wyłączyć jego kreacje", src) : `<div class="rc-exc-g"><div class="rc-exc-h">Tematy reklam według Google</div><div class="rc-exc-empty">${pr.busy ? `<span class="hint">Pobieram tematy z Google…</span>` : pr.err ? `<span class="hint rc-bad-t">${esc$3(pr.err)}</span>` : `<span class="hint">${esc$3(pr.why || "Lista tematów z liczbą kreacji pojawi się po analizie Google.")}</span>`}${pr.busy ? "" : probeBtn}${e.topics.length ? `<span class="hint">Teraz wyłączone: ${esc$3(e.topics.join(", "))}.</span>` : ""}</div></div>`;
+  const noT = F2 && F2.total && F2.topics.length === 1 && F2.topics[0][0] === NO_TOPIC ? `<div class="hint">Google nie przypisał tematu żadnej kreacji tej marki, więc tematem nie da się ich rozdzielić (brak danych w źródle, nie błąd RivalCore). Użyj formatu, płatnika, daty albo ID kreacji w „Więcej kryteriów”.</div>` : "";
   const fmts = `<div class="rc-exc-g"><div class="rc-exc-h">Formaty</div><div class="rc-exc-l">${FMT_KEYS.filter((k) => k !== "OTHER" || F2 && F2.fmts.OTHER || e.fmts.includes("OTHER")).map((k) => box("fmt", k, !e.fmts.includes(k), FMT_NAME[k], F2 ? F2.fmts[k] || 0 : null)).join("")}</div></div>`;
   const payers = F2 && F2.payers.length || e.payers.length ? list2("payer", F2 ? F2.payers : [], e.payers, "Płatnicy (kto płaci za reklamę)") : "";
   const regs = `<div class="rc-exc-g"><div class="rc-exc-h">Wyłącz kreacje emitowane w krajach</div>${F2 && F2.regs.length ? `<div class="rc-exc-l">${F2.regs.map(([v, n]) => `<label class="rc-exc-o${e.regs.includes(v) ? " off" : ""}"><input type="checkbox" data-exc="reg" value="${esc$3(v)}"${e.regs.includes(v) ? " checked" : ""}><span>${esc$3(v)}</span><small>${NF$2.format(n)}</small></label>`).join("")}</div>` : ""}
     <input type="text" data-exc="regs" value="${esc$3(e.regs.join(", "))}" placeholder="np. CZ, SK" aria-label="Kody krajów do wykluczenia dla ${esc$3(name)}"><div class="hint">Zaznaczony kraj = wyłączamy każdą kreację, która była w nim wyświetlana (także jej wyświetlenia w analizowanym kraju).${F2 && F2.region && e.regs.includes(F2.region) ? ` <b class="rc-bad-t">Uwaga: ${esc$3(F2.region)} to analizowany kraj - wyłączy wszystkie kreacje.</b>` : ""}</div></div>`;
   const dates = `<div class="rc-exc-g"><div class="rc-exc-h">Wyłącz kreacje uruchomione (pierwsze wyświetlenie)</div><span class="rc-exc-d"><input type="date" data-exc="from" value="${esc$3(e.from)}" aria-label="Od"><span>-</span><input type="date" data-exc="to" value="${esc$3(e.to)}" aria-label="Do"></span><div class="hint">Np. okres kampanii innej marki tego reklamodawcy. Jedna data = bez ograniczenia z drugiej strony.</div></div>`;
   const cids = `<div class="rc-exc-g"><div class="rc-exc-h">Wskazane kreacje (ID)</div><textarea data-exc="cids" rows="2" placeholder="CR… albo linki do kreacji z adstransparency.google.com, kilka po przecinku lub w nowych liniach" aria-label="ID kreacji do wykluczenia dla ${esc$3(name)}">${esc$3(e.cids.join("\n"))}</textarea></div>`;
-  return `<details class="rc-exc" data-exk="${esc$3(bk)}" data-exn="${esc$3(name)}"${open ? " open" : ""}><summary><span>Wykluczenia: inne marki tego reklamodawcy</span><span class="rc-exc-s${exclEmpty(e) ? "" : " on"}">${esc$3(statusLine(S2, e))}</span></summary>
-    <div class="rc-exc-b">${topics}${noT}${fmts}${payers}${regs}${dates}${cids}
-    <div class="rc-exc-f"><span class="hint">Wyłączone kreacje znikają ze wszystkich liczb Google: wyświetleń, udziałów, estymacji, galerii, kanałów razem i eksportów. Liczba przy pozycji = kreacje tej marki w danych (wszystkie kraje i okres pobrania). BRAK FUNKCJI: wykluczanie po nazwie marki w tekście reklamy albo po domenie - Google nie udostępnia treści reklam ani adresów docelowych w publicznym zbiorze.</span>${exclEmpty(e) ? "" : `<button type="button" class="ghost mini" data-exc-reset>Wyczyść wykluczenia</button>`}</div></div></details>`;
+  const nMore = e.fmts.length + e.payers.length + e.regs.length + (e.from || e.to ? 1 : 0) + e.cids.length;
+  return `<div class="rc-exc${exclEmpty(e) ? "" : " has"}" data-exk="${esc$3(bk)}" data-exn="${esc$3(name)}" role="group" aria-label="Wykluczenia Google dla ${esc$3(name)}">
+    <div class="rc-exc-top"><span class="rc-exc-t">Wykluczenia Google${opts2.withName ? `: <b>${esc$3(name)}</b>` : ""}</span><span class="rc-exc-s${exclEmpty(e) ? "" : " on"}">${esc$3(statusLine(S2, e))}</span>${exclEmpty(e) ? "" : `<button type="button" class="ghost mini" data-exc-reset>Wyczyść</button>`}</div>
+    ${topics}${noT}
+    <details class="rc-exc-more"${more ? " open" : ""}><summary>Więcej kryteriów: format, płatnik, kraj, data uruchomienia, ID kreacji${nMore ? ` <span class="fx-chg">ustawione: ${nMore}</span>` : ""}</summary>
+    <div class="rc-exc-b">${fmts}${payers}${regs}${dates}${cids}
+    <div class="hint">Wyłączone kreacje znikają ze wszystkich liczb Google: wyświetleń, udziałów, estymacji, galerii, kanałów razem i eksportów. Liczba przy pozycji = kreacje tej marki w danych. BRAK FUNKCJI: wykluczanie po nazwie marki w tekście reklamy albo po domenie - Google nie udostępnia treści reklam ani adresów docelowych w publicznym zbiorze.</div></div></details></div>`;
 }
 function exclFromEvent(t) {
   const p = t.closest && t.closest(".rc-exc");
@@ -10871,7 +10881,7 @@ function initLayout() {
     if (!nm) return;
     const main = !!r.querySelector(".gbt-n em"), k = brandKey(nm.textContent, main), old = r.querySelector(":scope > .rc-exc");
     if (old && old.contains(document.activeElement) && document.activeElement.matches("input[type=text],input[type=date],textarea")) return;
-    const fresh = el("div", "", exclPanelHtml(k, nm.textContent, EXH.facets(nm.textContent, main), EXH.status(nm.textContent, main), { open: EXH.open.has(k) })).firstElementChild;
+    const fresh = el("div", "", exclPanelHtml(k, nm.textContent, EXH.facets(nm.textContent, main), EXH.status(nm.textContent, main), { open: EXH.open.has(k), probe: EXH.probe(nm.textContent, main) })).firstElementChild;
     if (old) old.replaceWith(fresh);
     else r.appendChild(fresh);
   }
@@ -16931,6 +16941,14 @@ function rcChanBrands() {
   }
   return out.sort((a, b) => b.main - a.main);
 }
+function rcMainOf(list2) {
+  const L = list2 || results || [];
+  const m = L.find((r) => r.isMain);
+  if (m) return m;
+  if (!rivals() && rcChanBrands().some((x) => x.main)) return rcVMain();
+  return L[0] || rcVMain();
+}
+const rcMainOff = (sel2, main) => !!(main && main.virtual && sel2 && sel2.length);
 function rcVMain() {
   const b = rcChanBrands();
   const m = b.find((x) => x.main) || b[0];
@@ -18775,11 +18793,19 @@ const G = {
     });
     document.addEventListener("toggle", (ev) => {
       const d = ev.target;
-      if (d.classList && d.classList.contains("rc-exc")) {
-        if (d.open) EXH.open.add(d.dataset.exk);
-        else EXH.open.delete(d.dataset.exk);
+      if (d.classList && d.classList.contains("rc-exc-more")) {
+        const k = d.closest(".rc-exc").dataset.exk;
+        if (d.open) EXH.open.add(k);
+        else EXH.open.delete(k);
       }
     }, true);
+    document.addEventListener("click", (ev) => {
+      const b = ev.target.closest && ev.target.closest("[data-exc-probe]");
+      if (!b) return;
+      const p = b.closest(".rc-exc");
+      this.exclProbe(p.dataset.exn, p.dataset.exk === "__main__");
+    });
+    EXH.probe = (n, m) => this.probeOpts(n, m);
     let t;
     const re = (ev) => {
       if (ev && ev.target && ev.target.closest && ev.target.closest(".ed-g")) return;
@@ -19177,7 +19203,7 @@ Dobór kont po nazwie: ${notes.join("; ")}. Sprawdź w widoku marki, czy to wła
       <div class="row"><button class="ghost mini" data-gx="xlsx" type="button">Excel</button><button class="ghost mini" data-gx="md" type="button">Plik dla AI</button><button class="ghost mini" data-gx="json" type="button">Zapisz analizę</button></div></div>
       <div class="gmeta">${catActive() ? `<span class="warnpill">cała marka, bez zawężenia do kategorii „${esc$1(catLabel())}” (Google nie podaje tekstów reklam)</span>` : ""}<span>stan danych ${dPL$1(M.asof)}</span>${M.cov && M.cov.gap ? `<span class="warnpill">wykresy: dane do ${dPL$1(M.cov.date)}</span>` : ""}<span>okres ${dPL$1(M.start)} – ${dPL$1(M.asof)} · ${__dn(M.pDays)}</span>${M.prevW ? `<span>porównanie: ${dPL$1(M.prevW.s)} – ${dPL$1(M.prevW.e)}</span>` : `<span>bez okresu porównawczego</span>`}<span>${esc$1(D.src)}</span>${D.bytes ? `<span>${n1(D.bytes / 1e9)} GB z limitu BigQuery</span>` : ""}</div>
       ${gHorizonNote(M.hz)}
-      ${isCmp ? this.exclNote() : this.exclNote(r) + this.exclPanel(r)}
+      ${isCmp ? this.exclNote() + `<div class="rc-exc-all"><div class="rc-exc-allh">Wykluczenia Google przy każdej marce <span class="hint">- tematy reklam według Google; odznaczony temat wypada ze wszystkich liczb</span></div>${R.map((x) => this.exclPanel(x, true)).join("")}</div>` : this.exclNote(r) + this.exclPanel(r, true)}
       ${gCovNote(M.cov)}
       <div class="tabs1" style="margin-top:14px">${R.length > 1 ? `<button type="button" class="t1${isCmp ? " on" : ""}" data-gv="cmp">Porównanie</button>` : ""}${R.map((x, i) => `<button type="button" class="t1${!isCmp && r === x ? " on" : ""}" data-gv="${i}"><i class="sw" style="background:${x.color}"></i>${esc$1(x.name)}<span class="t1i">${x.index}</span></button>`).join("")}</div>
       <div class="tabs2">${tabs.map(([k, l]) => `<button type="button" class="t2${this[key] === k ? " on" : ""}" data-gtab="${k}">${l}</button>`).join("")}</div>`;
@@ -19255,12 +19281,13 @@ Dobór kont po nazwie: ${notes.join("; ")}. Sprawdź w widoku marki, czy to wła
   },
   // fasety marki do panelu wykluczeń: tematy, formaty, płatnicy, kraje z liczbą kreacji (wszystkie kraje i cały okres pobrania)
   exclFacets(name, main) {
-    if (!this.data) return null;
+    const pf = this.probeF[brandKey(name, main)] || null;
+    if (!this.data) return pf;
     const b = (this.data.brands || this.brands).find((x) => normName(x.name) === normName(name) && !!x.main === !!main) || (this.brands || []).find((x) => normName(x.name) === normName(name));
     const ids = b ? this.ids(b) : [];
-    if (!ids.length) return null;
+    if (!ids.length) return pf;
     const rows = (this.data.rows || []).filter((r) => ids.includes(r.aid));
-    if (!rows.length) return { total: 0, topics: [], fmts: {}, payers: [], regs: [], region: this.data.region };
+    if (!rows.length) return pf || { total: 0, topics: [], fmts: {}, payers: [], regs: [], region: this.data.region };
     const seen = /* @__PURE__ */ new Map();
     rows.forEach((r) => {
       const k = String(r.cid || r.id);
@@ -19287,9 +19314,64 @@ Dobór kont po nazwie: ${notes.join("; ")}. Sprawdź w widoku marki, czy to wła
     const r = (this.res || []).find((x) => normName(x.name) === normName(name) && !!x.main === !!main);
     return r && r.excl ? r.excl : null;
   },
-  exclPanel(r) {
+  exclPanel(r, withName) {
     const bk = brandKey(r.name, r.main);
-    return exclPanelHtml(bk, r.name, this.exclFacets(r.name, r.main), r.excl, { open: EXH.open.has(bk), results: true });
+    return exclPanelHtml(bk, r.name, this.exclFacets(r.name, r.main), r.excl, { open: EXH.open.has(bk), results: true, withName, probe: this.probeOpts(r.name, r.main) });
+  },
+  // tematy przed analizą: jedno zapytanie do BigQuery z liczbą kreacji wg tematu, formatu, płatnika i kraju (okres i kraj analizy)
+  probeF: {},
+  probeSt: {},
+  probeOpts(name, main) {
+    const bk = brandKey(name, main), st2 = this.probeSt[bk] || {};
+    const b = (this.sync() || []).find((x) => normName(x.name) === normName(name));
+    const ids = b ? this.ids(b) : [];
+    const file = E$2("gSource") && E$2("gSource").value === "file";
+    return {
+      busy: !!st2.busy,
+      err: st2.err || "",
+      can: !file && ids.length > 0,
+      why: file ? "Google jest w trybie pliku: tematy pojawią się po wczytaniu pliku z wynikami." : !ids.length ? "Najpierw przypisz konto Google tej marce (Znajdź albo Wklej ID wyżej), potem pokażę jej tematy." : "Tematy z liczbą kreacji pojawią się po analizie - albo pobierz je teraz."
+    };
+  },
+  async exclProbe(name, main) {
+    const bk = brandKey(name, main), b = (this.sync() || []).find((x) => normName(x.name) === normName(name));
+    const ids = b ? this.ids(b) : [];
+    if (!ids.length) return;
+    const region = this.region(), per = this.period(), since = per.since || "2023-01-01";
+    this.probeSt[bk] = { busy: true };
+    document.dispatchEvent(new CustomEvent("rc:excl"));
+    if (this.data) this.render();
+    try {
+      const rows = await BQ.query(`WITH cr AS (SELECT c.creative_id AS cid, ANY_VALUE(c.topic) AS t, ANY_VALUE(c.ad_format_type) AS f, ANY_VALUE(c.ad_funded_by) AS p, ARRAY_AGG(DISTINCT rs.region_code) AS regs,
+    LOGICAL_OR(rs.region_code = @region) AS inreg
+  FROM ${TABLE} c, UNNEST(c.region_stats) rs WHERE c.advertiser_id IN UNNEST(@ids) AND rs.last_shown >= @since GROUP BY cid)
+SELECT 'topic' AS k, IFNULL(t, '') AS v, COUNT(*) AS n FROM cr WHERE inreg GROUP BY v
+UNION ALL SELECT 'fmt', IFNULL(f, ''), COUNT(*) FROM cr WHERE inreg GROUP BY 2
+UNION ALL SELECT 'payer', IFNULL(p, ''), COUNT(*) FROM cr WHERE inreg GROUP BY 2
+UNION ALL SELECT 'reg', r, COUNT(*) FROM cr, UNNEST(regs) r WHERE inreg GROUP BY 2`, { ids, region, since }, (m) => status("gStatus", `Tematy ${name}: ${m}`));
+      const T2 = {}, F2 = {}, P2 = {}, Rg = {};
+      let total = 0;
+      rows.forEach((x) => {
+        const n = +x.n || 0;
+        if (x.k === "topic") {
+          const t = x.v || NO_TOPIC;
+          T2[t] = (T2[t] || 0) + n;
+          total += n;
+        } else if (x.k === "fmt") {
+          const f = fmtKey(x.v);
+          F2[f] = (F2[f] || 0) + n;
+        } else if (x.k === "payer") {
+          if (x.v) P2[x.v] = n;
+        } else if (x.k === "reg" && x.v) Rg[x.v] = n;
+      });
+      const srt = (o) => Object.entries(o).sort((a, c) => c[1] - a[1]);
+      this.probeF[bk] = { total, topics: srt(T2), fmts: F2, payers: srt(P2), regs: srt(Rg), region, src: `Kreacje z emisją w ${region === "EEA" ? "EOG" : region} od ${dPL$1(since)} (zapytanie przed analizą, przetworzono ${n1(BQ.bytes / 1e9)} GB). Po analizie liczby przeliczą się z pobranych danych.` };
+      this.probeSt[bk] = {};
+    } catch (e) {
+      this.probeSt[bk] = { err: "Nie udało się pobrać tematów: " + e.message };
+    }
+    document.dispatchEvent(new CustomEvent("rc:excl"));
+    if (this.data) this.render();
   },
   exclApply() {
     if (this.data) {
@@ -21626,7 +21708,7 @@ function init() {
   } catch (e) {
   }
 }
-const __test = { rzDiverge, RZ, G };
+const __test = { rzDiverge, RZ, G, BQ };
 const E$1 = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const NF = new Intl.NumberFormat("pl-PL");
@@ -24851,26 +24933,34 @@ input[type=number].rc-bad{border-color:var(--bad,#e5484d)!important;box-shadow:0
 .fd-top{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:4px;border:1px solid var(--accent,#5b9cff);color:var(--accent,#5b9cff)}
 .fd-multi{margin:2px 0 10px}
 
-/* 31.17: wykluczenia Google (krok 4 i widok marki) */
-.rc-exc{border:1px solid var(--line);border-radius:var(--r-md);margin-top:10px;grid-column:1/-1;background:var(--card)}
-.rc-exc > summary{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:9px 12px;cursor:pointer;list-style:none;font-size:12.5px;font-weight:600;color:var(--text)}
-.rc-exc > summary::-webkit-details-marker{display:none}
+/* 31.17: wykluczenia Google (krok 4 i wyniki) - na wierzchu, nie zwinięte */
+.rc-exc{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-left:3px solid var(--accent);border-radius:var(--r-md);margin-top:10px;grid-column:1/-1;background:var(--card);padding:10px 12px;display:grid;gap:10px}
+.rc-exc.has{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.rc-exc-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.rc-exc-t{font-size:13px;font-weight:700;color:var(--text)}
 .rc-exc-s{margin-left:auto;font-weight:500;font-size:11.5px;color:var(--muted)}
 .rc-exc-s.on{color:var(--accent);font-weight:600}
-.rc-exc-b{display:grid;gap:12px;padding:4px 12px 12px}
-.rc-exc-h{font:700 10px/1.4 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.rc-exc-g{display:grid;gap:6px}
+.rc-exc-h{font:700 10px/1.4 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .rc-exc-l{display:flex;flex-wrap:wrap;gap:6px}
-.rc-exc-o{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid var(--line-2);border-radius:999px;font-size:12.5px;cursor:pointer;background:var(--bg-2,transparent)}
+.rc-exc-o{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid var(--line-2);border-radius:999px;font-size:12.5px;cursor:pointer}
 .rc-exc-o input{margin:0}
 .rc-exc-o small{font:600 11px var(--mono);color:var(--muted)}
 .rc-exc-o.off{opacity:.6;text-decoration:line-through;border-style:dashed}
 .rc-exc-o.off small{text-decoration:none}
+.rc-exc-empty{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.rc-exc-empty .hint,.rc-exc-src{margin:0}
+.rc-exc-more{border-top:1px solid var(--line);padding-top:6px}
+.rc-exc-more > summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);padding:4px 0}
+.rc-exc-b{display:grid;gap:12px;padding:6px 0 2px}
 .rc-exc input[type=text],.rc-exc textarea{width:100%;max-width:520px}
 .rc-exc-d{display:inline-flex;gap:6px;align-items:center}
-.rc-exc-f{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
-.rc-exc-f .hint{margin:0;max-width:820px}
 .rc-bad-t{color:var(--bad)}
 .gres .rc-exc{margin:12px 0 0}
+.rc-exc-all{margin-top:12px;display:grid;gap:8px}
+.rc-exc-all .rc-exc{margin:0}
+.rc-exc-allh{font-size:13px;font-weight:700}
+.rc-exc-allh .hint{font-weight:400}
 .rc-exc-note > span{display:block;margin-top:4px}
 .rc-exc-note > small{display:block;margin-top:6px;opacity:.85}
 /* ================================================================ 31.13: wygoda pracy (nagłówek, krok 4, telefon, wyniki) */
