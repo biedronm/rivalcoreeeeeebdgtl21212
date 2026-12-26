@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RivalCore 31.23 · BeDigital</title>
+<title>RivalCore 31.24 · BeDigital</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300&family=Montserrat:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" crossorigin="anonymous">
@@ -81,7 +81,7 @@
     fetch(link.href, fetchOpts);
   }
 })();
-const RCV = "31.23";
+const RCV = "31.24";
 const SKIP$1 = /^(?:Array|Promise|NodeList|HTMLCollection|Map|Set|JSON|Function|Generator|EventTarget|HTML\w*Element|HTMLDocument|Document|Element|Window|MutationObserver|UtilityScript)(?:\.|$)|<anonymous>|^(?:eval|new|async|apply|call|bind)$/;
 function errWhere(e) {
   const st2 = String(e && e.stack || "");
@@ -282,6 +282,53 @@ function collectSetParts(names) {
     }
   }
   return out;
+}
+const SET_GENERAL = {};
+function registerSetGeneral(key, part) {
+  SET_GENERAL[key] = part;
+}
+function collectSetGeneral() {
+  const out = {};
+  for (const [k, p] of Object.entries(SET_GENERAL)) {
+    try {
+      out[k] = p.get();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  return out;
+}
+function applySetGeneral(g) {
+  const bad = [];
+  if (!g || typeof g !== "object") return bad;
+  for (const [k, p] of Object.entries(SET_GENERAL)) {
+    if (!g[k] || typeof g[k] !== "object") continue;
+    try {
+      bad.push(...p.put(g[k]) || []);
+    } catch (e) {
+      console.error(e);
+      bad.push(`${k}: ustawienia ogólne`);
+    }
+  }
+  return bad;
+}
+function putPair(ids, pair, min = 0) {
+  if (pair == null) return null;
+  const n = (v) => v == null || v === "" ? NaN : +String(v).replace(",", ".");
+  const a = Array.isArray(pair) ? n(pair[0]) : NaN, b = Array.isArray(pair) ? n(pair[1]) : NaN;
+  if (!(a >= min) || !(b >= a)) return false;
+  const els = ids.map((i) => document.getElementById(i));
+  if (els.some((e) => !e)) return false;
+  els[0].value = String(a);
+  els[1].value = String(b);
+  return true;
+}
+function putInt(id, v) {
+  if (v == null || v === "") return null;
+  const e = document.getElementById(id), x = +v;
+  if (!e || !Number.isInteger(x) || e.min !== "" && x < +e.min || e.max !== "" && x > +e.max) return false;
+  e.value = String(x);
+  return true;
 }
 function applySetParts(parts) {
   if (!parts) return;
@@ -2240,10 +2287,10 @@ const TT = {
           status$2(`${lbl}: szukam konta reklamodawcy…`);
           const cands = await c.queryAdvertisers(term, 50);
           const best = cands.map((a) => ({ ...a, s: nameScore$1(term, a.name) })).filter((a) => a.s >= 2).sort((x, y) => y.s - x.s);
-          const pick = best.length ? best.filter((a) => a.s === best[0].s).slice(0, 3) : [];
-          if (pick.length) {
-            ids = pick.map((a) => a.id);
-            label = pick.map((a) => a.name).join(" + ");
+          const pick2 = best.length ? best.filter((a) => a.s === best[0].s).slice(0, 3) : [];
+          if (pick2.length) {
+            ids = pick2.map((a) => a.id);
+            label = pick2.map((a) => a.name).join(" + ");
             auto = { at: isoD$3(Date.now()) };
             this.setMap(b.name, { ids, label, auto });
           } else this.setMap(b.name, { auto: { none: true } });
@@ -2639,6 +2686,28 @@ const TT = {
   // ---------------- wstawienie bloków do formularza (woła init modułu Google)
   init() {
     registerAnalysis("tiktok", { data: () => this.analysisData(), match: (d2) => d2 && d2.app === "rivalcore-tiktok", load: (d2) => this.loadAnalysis(JSON.stringify(d2)) });
+    registerSetGeneral("tiktok", {
+      get: () => this.cfg(),
+      put: (g) => {
+        const bad = [];
+        if (putPair(["ttCpmMin", "ttCpmMax"], g.cpm) === false) bad.push("TikTok: CPM min-max");
+        if (putPair(["ttFreqMin", "ttFreqMax"], g.freq, 0.1) === false) bad.push("TikTok: częstotliwość min-max");
+        if (putInt("ttPages", g.pages) === false) bad.push("TikTok: strony wyników (1-100)");
+        if (putInt("ttDet", g.det) === false) bad.push("TikTok: szczegóły reklam (0-50)");
+        if (g.stype != null) {
+          if ([...E$8("ttStype").options].some((o) => o.value === g.stype)) E$8("ttStype").value = g.stype;
+          else bad.push("TikTok: dopasowanie frazy");
+        }
+        this.saveCfg();
+        this.sumUi();
+        if (this.data) {
+          this.analyze();
+          this.render();
+          this.onData();
+        }
+        return bad;
+      }
+    });
     registerSetPart("tiktok", {
       get: (names) => Object.fromEntries((names || []).map((n) => normName$3(n)).filter((k) => k && this.map[k]).map((k) => {
         const m = this.map[k];
@@ -4918,21 +4987,21 @@ const mdP = (v) => v == null ? "—" : `${v}%`;
 const TAG = { d: "[DANE]", c: "[OBLICZENIA]", p: "[SZACUNEK]", x: "[INTERPRETACJA BOTA]" };
 function aiTexts(r, n) {
   if (!n) return [];
-  const pick = [], seenC = /* @__PURE__ */ new Set(), add = (x, why) => {
-    if (pick.length >= n || !x.body) return;
+  const pick2 = [], seenC = /* @__PURE__ */ new Set(), add = (x, why) => {
+    if (pick2.length >= n || !x.body) return;
     const k = conceptKey(x);
     if (seenC.has(k)) return;
     seenC.add(k);
-    pick.push({ x, why });
+    pick2.push({ x, why });
   };
   const byReach = r.rows.filter((x) => x.active).sort((a, b) => (b.reach || 0) - (a.reach || 0));
   const evs = [...r.ev].sort((a, b) => b.days - a.days), newest = [...r.rows].sort((a, b) => b.start - a.start);
   const q = Math.max(1, Math.ceil(n / 3));
-  byReach.slice(0, q * 3).forEach((x) => pick.length < q && add(x, "duży zasięg"));
-  evs.slice(0, q * 3).forEach((x) => pick.length < q * 2 && add(x, `evergreen (${__dn(x.days)})`));
+  byReach.slice(0, q * 3).forEach((x) => pick2.length < q && add(x, "duży zasięg"));
+  evs.slice(0, q * 3).forEach((x) => pick2.length < q * 2 && add(x, `evergreen (${__dn(x.days)})`));
   newest.slice(0, q * 4).forEach((x) => add(x, "najnowsza"));
   r.rows.forEach((x) => add(x, "inna"));
-  return pick;
+  return pick2;
 }
 const MD_EST_COL = /koszt|wydatk|budżet|wyświetl/i;
 function mdNoEst(md) {
@@ -10452,18 +10521,33 @@ function renderClientChips(sets, by) {
   box.innerHTML = `<span class="cs-l">Zestawy klientów:</span>` + by.map(([cl, ns]) => `<span class="cs-g">${cl ? `<b>${esc$f(cl)}</b>` : `<b class="cs-none">bez klienta</b>`}${ns.map((n) => `<button type="button" class="cs-b" data-set="${esc$f(n)}" title="Wczytaj zestaw „${esc$f(n)}” jednym kliknięciem">${esc$f(n)}</button>`).join("")}</span>`).join("");
 }
 const SRC_IDS = { meta: "srcMeta", google: "srcGoogle", tiktok: "srcTiktok", linkedin: "srcLinkedin" };
+const formKeys = () => setupBrands(true).map((b) => b.key);
+const pick = (map, keys) => Object.fromEntries(keys.filter((k) => k in map).map((k) => [k, map[k]]));
+function putBrands(map, vals, lsKey) {
+  const keys = formKeys(), v = vals && typeof vals === "object" ? vals : {};
+  for (const k of keys) {
+    if (k in v) map[k] = v[k];
+    else delete map[k];
+  }
+  store$1.set(lsKey, JSON.stringify(map));
+}
 function currentSet(client) {
   const src = {};
   for (const [k, id] of Object.entries(SRC_IDS)) {
     const el2 = $(id);
     if (el2) src[k] = !!el2.checked;
   }
-  const o = { client: String(client || "").trim(), brand: $("brand").value, page: $("page").value, comp: $("comp").value, world: $("world").checked, countries: [...selected], lang: $("lang").value, limDef: $("limDef").value, limits: { ...limMap }, asm: Object.fromEntries(setupBrands().filter((b) => asmMap[b.key]).map((b) => [b.key, asmMap[b.key]])), period: { v: $("period").value, from: $("pFrom").value, to: $("pTo").value, mode: perModeVal() }, src, scope: SCOPE.snapshot(), cat: catSnapshot(), savedAt: iso(todayUTC) };
+  const o = { client: String(client || "").trim(), brand: $("brand").value, page: $("page").value, comp: $("comp").value, world: $("world").checked, countries: [...selected], lang: $("lang").value, limDef: $("limDef").value, limits: pick(limMap, formKeys()), asm: pick(asmMap, formKeys()), period: { v: $("period").value, from: $("pFrom").value, to: $("pTo").value, mode: perModeVal() }, src, scope: SCOPE.snapshot(), cat: catSnapshot(), savedAt: iso(todayUTC) };
   o.est = estOn();
   o.parts = collectSetParts(setNames(o));
   o.report = snapshotReportPrefs();
   o.aud = audState();
-  o.v = 3114;
+  o.general = collectSetGeneral();
+  {
+    const nc = $("fxNoCpm");
+    if (nc) o.nocpm = !!nc.checked;
+  }
+  o.v = 3124;
   return o;
 }
 const setNames = (o) => [o.brand, ...String(o.comp || "").split("\n").map((l) => l.split(";")[0].trim())].map((x) => String(x || "").trim()).filter(Boolean);
@@ -10509,17 +10593,11 @@ function applySet(s) {
   selected.clear();
   (s.countries || ["PL"]).forEach((c) => selected.add(c));
   if (s.limDef != null) $("limDef").value = s.limDef;
-  if (s.limits) {
-    Object.assign(limMap, s.limits);
-    store$1.set(LIM_KEY, JSON.stringify(limMap));
-  }
+  putBrands(limMap, s.limits, LIM_KEY);
   renderLimits();
   if (s.period) setPeriod(s.period);
-  if (s.asm) {
-    Object.assign(asmMap, s.asm);
-    store$1.set(ASM_KEY, JSON.stringify(asmMap));
-    renderAsm();
-  }
+  putBrands(asmMap, s.asm, ASM_KEY);
+  renderAsm();
   regionChanged();
   SCOPE.replace(s.scope || null);
   if (s.src) for (const [k, id] of Object.entries(SRC_IDS)) {
@@ -10543,7 +10621,20 @@ function applySet(s) {
       cb.dispatchEvent(new Event("change"));
     }
   }
+  if (s.nocpm != null) {
+    const nc = $("fxNoCpm");
+    if (nc && nc.checked !== !!s.nocpm) {
+      nc.checked = !!s.nocpm;
+      nc.dispatchEvent(new Event("change"));
+    }
+  }
+  const bad = applySetGeneral(s.general), known = formKeys(), lost = Object.keys(s.asm || {}).filter((k) => !known.includes(k));
   document.dispatchEvent(new CustomEvent("rc:set"));
+  return [
+    ...s.general ? [] : ["Zestaw nie ma ustawień ogólnych (branża, sezon, stawki, kalibracja) - zostały te, które były na ekranie. Sprawdź krok 4 i zapisz zestaw ponownie."],
+    ...bad.length ? [`Pominięto błędne wartości: ${bad.join(", ")}.`] : [],
+    ...lost.length ? [`Stawki Mety bez pasującej marki (pominięte): ${lost.join(", ")}.`] : []
+  ];
 }
 function loadSet(name) {
   name = typeof name === "string" ? name : $("sets").value;
@@ -10552,9 +10643,9 @@ function loadSet(name) {
   if (!s) return;
   $("sets").value = name;
   const wasRivals = rivals();
-  applySet(s);
+  const notes = applySet(s);
   const flip = wasRivals && !rivals() ? ` Uwaga: zestaw jest zapisany jako „Porównanie z konkurencją”, więc ${s.brand ? `${s.brand} jest teraz Twoją marką` : "pierwsza marka jest teraz Twoją marką"}. Jeśli klienta nie ma w zestawie, wybierz w kroku 3 „Konkurencja dla klienta, bez jego marki”.` : "";
-  setStatus(`Wczytano zestaw „${name}”${s.client ? ` (klient: ${s.client})` : ""}. Kliknij „Analizuj”.${flip}`);
+  setStatus(`Wczytano zestaw „${name}”${s.client ? ` (klient: ${s.client})` : ""}. Kliknij „Analizuj”.${flip}${notes.length ? " Uwaga: " + notes.join(" ") : ""}`);
 }
 function delSet() {
   const name = $("sets").value;
@@ -11204,6 +11295,21 @@ const LI = {
   },
   init() {
     registerAnalysis("linkedin", { data: () => this.analysisData(), match: (d2) => d2 && d2.app === "rivalcore-linkedin", load: (d2) => this.loadAnalysis(JSON.stringify(d2)) });
+    registerSetGeneral("linkedin", {
+      get: () => this.cfg(),
+      put: (g) => {
+        const bad = [];
+        if (putPair(["liCpmMin", "liCpmMax"], g.cpm) === false) bad.push("LinkedIn: CPM min-max");
+        if (putInt("liPages", g.pages) === false) bad.push("LinkedIn: strony wyników (1-40)");
+        this.saveCfg();
+        if (this.data) {
+          this.analyze();
+          this.render();
+          this.onData();
+        }
+        return bad;
+      }
+    });
     registerSetPart("linkedin", {
       get: (names) => Object.fromEntries((names || []).map((n) => normName$2(n)).filter((k) => k && this.map[k]).map((k) => {
         const m = this.map[k];
@@ -12137,7 +12243,7 @@ function initLayout() {
     if (n === 3 && !brands().length) return "Wpisz co najmniej jedną markę (swoją albo konkurenta).";
     return "";
   }
-  const pick = (s) => {
+  const pick2 = (s) => {
     const c = E$5(TOG$1[s]);
     if (c) {
       c.checked = !c.checked;
@@ -12149,7 +12255,7 @@ function initLayout() {
     const pk = e.target.closest && e.target.closest("[data-pick]");
     if (pk && (e.key === " " || e.key === "Enter")) {
       e.preventDefault();
-      pick(pk.dataset.pick);
+      pick2(pk.dataset.pick);
     }
   });
   const top2 = () => {
@@ -12161,7 +12267,7 @@ function initLayout() {
   root.addEventListener("click", (e) => {
     const pk = e.target.closest("[data-pick]");
     if (pk) {
-      pick(pk.dataset.pick);
+      pick2(pk.dataset.pick);
       return;
     }
     const t = e.target.closest("button");
@@ -13183,6 +13289,52 @@ function calReal() {
   $("calImpact").textContent = results.length ? calImpactText(before) : "Stawki ustawione. Wpływ na szacunek zobaczysz po analizie.";
 }
 const calibInfo = () => CALIB;
+const GEN_CHK = ["geoReach", "withDemo", "withMedia", "withPol"];
+registerSetGeneral("meta", {
+  get: () => ({
+    bench: $("bench").value,
+    season: $("season").value,
+    cpm: [+$("cpmMin").value, +$("cpmMax").value],
+    freq: [+$("freqMin").value, +$("freqMax").value],
+    calib: CALIB,
+    evDays: +$("evDays").value,
+    ...Object.fromEntries(GEN_CHK.map((id) => [id, $(id).checked]))
+  }),
+  put: (g) => {
+    const bad = [], has = (id, v) => [...$(id).options].some((o) => o.value === v);
+    for (const id of GEN_CHK) {
+      const e = $(id);
+      if (typeof g[id] === "boolean" && e.checked !== g[id]) {
+        e.checked = g[id];
+        e.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+    if (g.season != null) {
+      if (has("season", g.season)) $("season").value = g.season;
+      else bad.push(`Meta: sezon „${g.season}”`);
+    }
+    if (g.bench != null && !has("bench", g.bench)) bad.push(`Meta: branża „${g.bench}”`);
+    else if (g.bench != null || g.cpm || g.freq) $("bench").value = g.bench || "custom";
+    CALIB = null;
+    $("calHint").textContent = "";
+    if (g.bench !== "custom") applyBenchmark();
+    const okC = putPair(["cpmMin", "cpmMax"], g.cpm, 0.1), okF = putPair(["freqMin", "freqMax"], g.freq, 0.1);
+    if (okC === false) bad.push("Meta: CPM min-max");
+    if (okF === false) bad.push("Meta: częstotliwość min-max");
+    if (g.calib && typeof g.calib === "object" && +g.calib.cpm > 0 && okC) {
+      CALIB = { ...g.calib, cpm: +g.calib.cpm };
+      $("benchHint").textContent = "Założenia z kalibracji zapisanej w zestawie - zmiana ręczna albo wybór branży wyłącza kalibrację.";
+    }
+    store$1.set("metaAdsBotBench", JSON.stringify({ k: $("bench").value, s: $("season").value }));
+    const okE = putInt("evDays", g.evDays);
+    if (okE) $("evDays").dispatchEvent(new Event("input", { bubbles: true }));
+    else if (okE === false) bad.push("Meta: evergreen (7-365 dni)");
+    renderAsm();
+    if (typeof advSummary === "function") advSummary();
+    if (results.length) rerender();
+    return bad;
+  }
+});
 function calibrate() {
   const half = (v) => Math.max(0.5, Math.round(v * 2) / 2);
   const apply = (cpm2, lo, hi, info) => {
@@ -19091,7 +19243,7 @@ function optsFor(r) {
   o.label = parts.length ? `własne założenia marki: ${parts.join(", ")}; pozostałe — ${g.label}` : g.label;
   return o;
 }
-function setupBrands() {
+function setupBrands(formOnly) {
   const rows = [], mb = $("brand").value.trim(), mp = parsePageId($("page").value);
   if (mb || mp) rows.push({ key: "__main__", label: (mb || "ID " + mp) + " ★" });
   for (const raw of $("comp").value.split("\n")) {
@@ -19102,7 +19254,9 @@ function setupBrands() {
     if (!name.trim() && !pid) continue;
     rows.push({ key: limKey(name.trim(), pid), label: name.trim() || "ID " + pid });
   }
-  for (const r of results) if (r.key && !rows.some((x) => x.key === r.key)) rows.push({ key: r.key, label: r.pageName + (r.isMain ? " ★" : "") });
+  if (formOnly !== true) {
+    for (const r of results) if (r.key && !rows.some((x) => x.key === r.key)) rows.push({ key: r.key, label: r.pageName + (r.isMain ? " ★" : "") });
+  }
   return rows.filter((x, i) => rows.findIndex((y) => y.key === x.key) === i);
 }
 function renderAsm() {
@@ -23036,6 +23190,34 @@ function init() {
   registerAiPart("tiktok", () => (TT.res || []).length ? TT.md(true) : "");
   registerAiPart("linkedin", () => LI.md());
   registerAnalysis("google", { data: () => G.data || null, match: (d2) => d2 && d2.type === "rivalcore-google", load: (d2) => G.loadAnalysis(JSON.stringify(d2)) });
+  registerSetGeneral("google", {
+    get: () => {
+      const v = (id) => +E$3(id).value;
+      return { text: [v("gCpmTmin"), v("gCpmTmax")], image: [v("gCpmImin"), v("gCpmImax")], video: [v("gCpmVmin"), v("gCpmVmax")], calib: store.get("gCal", null), lag: store.get("gLag", "auto") };
+    },
+    put: (g) => {
+      const bad = [], ok = [["text", "gCpmT", "tekst"], ["image", "gCpmI", "grafika"], ["video", "gCpmV", "wideo"]].map(([k2, id, n]) => {
+        const r = putPair([id + "min", id + "max"], g[k2]);
+        if (r === false) bad.push(`Google: CPM ${n}`);
+        return r;
+      });
+      store.set("gCal", g.calib && typeof g.calib === "object" && ok.every(Boolean) ? g.calib : null);
+      if (g.lag != null) {
+        const l = g.lag === "off" ? "off" : "auto";
+        store.set("gLag", l);
+        if (E$3("gLag")) E$3("gLag").value = l;
+      }
+      G.saveCfg();
+      G.srcUi();
+      if (G.data) {
+        G.analyze();
+        G.render();
+        metaSync();
+      }
+      GCAL.state();
+      return bad;
+    }
+  });
   registerSetPart("google", {
     get: (names) => Object.fromEntries((names || []).map((n) => normName(n)).filter((k2) => k2 && G.map[k2] && G.map[k2].ids).map((k2) => [k2, { ids: G.map[k2].ids, label: G.map[k2].label || "" }])),
     put: (v) => {
